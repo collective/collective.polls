@@ -48,7 +48,8 @@
       "webpack": "catalog:"
     },
     "ignoredBuiltDependencies": [
-      "@parcel/watcher"
+      "@parcel/watcher",
+      "cypress"
     ],
     "onlyBuiltDependencies": [
       "core-js",
