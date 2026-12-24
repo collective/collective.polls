@@ -89,7 +89,7 @@ jobs:
         id: repoplone
         shell: bash
         run: |
-          uvx --python 3.12 --prerelease=allow --from "repoplone>=2.0.0a5" repoplone settings github-outputs >> "$GITHUB_OUTPUT"
+          uvx --prerelease=allow --from "repoplone>=2.0.0a5" repoplone settings github-outputs >> "$GITHUB_OUTPUT"
 
       # The backend's Makefile is the one place its Plone version is written.
       - name: Compute the versions and the base tag
