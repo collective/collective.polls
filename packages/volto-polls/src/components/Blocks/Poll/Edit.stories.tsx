@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import Wrapper from '@plone/volto/storybook';
 import PollBlockEdit from './Edit';
 import { recordingStore } from '../../../testing/store';
-import open from '@plone-collective/polls/__fixtures__/open.json';
+import open from '@plone-collective/polls-fixtures/open.json';
 
 const withPoll: Decorator = (Story) => (
   <Wrapper>

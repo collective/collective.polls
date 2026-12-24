@@ -5,7 +5,7 @@ import Wrapper from '@plone/volto/storybook';
 import PollView from './PollView';
 import { recordingStore } from '../../../testing/store';
 import type { PollContent } from '@plone-collective/polls';
-import openVoted from '@plone-collective/polls/__fixtures__/open-voted.json';
+import openVoted from '@plone-collective/polls-fixtures/open-voted.json';
 
 const withPoll: Decorator = (Story) => (
   <Wrapper anonymous>

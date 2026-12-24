@@ -4,15 +4,15 @@ import { Provider } from 'react-redux';
 import Wrapper from '@plone/volto/storybook';
 import Poll from './Poll';
 import { recordingStore } from '../../testing/store';
-import closed from '@plone-collective/polls/__fixtures__/closed.json';
-import open from '@plone-collective/polls/__fixtures__/open.json';
-import openAlways from '@plone-collective/polls/__fixtures__/open-always.json';
-import openClosing from '@plone-collective/polls/__fixtures__/open-closing.json';
-import openExpired from '@plone-collective/polls/__fixtures__/open-expired.json';
-import multiple from '@plone-collective/polls/__fixtures__/open-multiple.json';
-import openAnonymousBlocked from '@plone-collective/polls/__fixtures__/open-anonymous-blocked.json';
-import openVoted from '@plone-collective/polls/__fixtures__/open-voted.json';
-import privatePoll from '@plone-collective/polls/__fixtures__/private.json';
+import closed from '@plone-collective/polls-fixtures/closed.json';
+import open from '@plone-collective/polls-fixtures/open.json';
+import openAlways from '@plone-collective/polls-fixtures/open-always.json';
+import openClosing from '@plone-collective/polls-fixtures/open-closing.json';
+import openExpired from '@plone-collective/polls-fixtures/open-expired.json';
+import multiple from '@plone-collective/polls-fixtures/open-multiple.json';
+import openAnonymousBlocked from '@plone-collective/polls-fixtures/open-anonymous-blocked.json';
+import openVoted from '@plone-collective/polls-fixtures/open-voted.json';
+import privatePoll from '@plone-collective/polls-fixtures/private.json';
 
 const PATH = '/a-poll';
 

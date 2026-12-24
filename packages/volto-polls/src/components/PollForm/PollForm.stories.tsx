@@ -2,8 +2,8 @@ import React from 'react';
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import Wrapper from '@plone/volto/storybook';
 import PollForm from './PollForm';
-import open from '@plone-collective/polls/__fixtures__/open.json';
-import multiple from '@plone-collective/polls/__fixtures__/open-multiple.json';
+import open from '@plone-collective/polls-fixtures/open.json';
+import multiple from '@plone-collective/polls-fixtures/open-multiple.json';
 
 const withWrapper: Decorator = (Story) => (
   <Wrapper anonymous>

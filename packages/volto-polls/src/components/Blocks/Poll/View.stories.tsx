@@ -4,8 +4,8 @@ import { Provider } from 'react-redux';
 import Wrapper from '@plone/volto/storybook';
 import PollBlockView from './View';
 import { recordingStore } from '../../../testing/store';
-import closed from '@plone-collective/polls/__fixtures__/closed.json';
-import open from '@plone-collective/polls/__fixtures__/open.json';
+import closed from '@plone-collective/polls-fixtures/closed.json';
+import open from '@plone-collective/polls-fixtures/open.json';
 
 function entry(data: unknown) {
   return {

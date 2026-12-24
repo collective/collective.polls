@@ -2,23 +2,28 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import Poll, { resultsStatusKinds, statusKinds } from './Poll';
+import Poll from './Poll';
 import { recordingStore } from '../../testing/store';
 import { renderInVolto } from '../../testing/render';
 import { VOTE_POLL } from '../../constants/ActionTypes';
-import type { PollError, PollState } from '@plone-collective/polls';
-import closed from '@plone-collective/polls/__fixtures__/closed.json';
-import noVotes from '@plone-collective/polls/__fixtures__/no-votes.json';
-import open from '@plone-collective/polls/__fixtures__/open.json';
-import openAlways from '@plone-collective/polls/__fixtures__/open-always.json';
-import openClosing from '@plone-collective/polls/__fixtures__/open-closing.json';
-import openExpired from '@plone-collective/polls/__fixtures__/open-expired.json';
-import multiple from '@plone-collective/polls/__fixtures__/open-multiple.json';
-import openAnonymous from '@plone-collective/polls/__fixtures__/open-anonymous.json';
-import openAnonymousBlocked from '@plone-collective/polls/__fixtures__/open-anonymous-blocked.json';
-import openVoted from '@plone-collective/polls/__fixtures__/open-voted.json';
-import openVotedHidden from '@plone-collective/polls/__fixtures__/open-voted-hidden-results.json';
-import privatePoll from '@plone-collective/polls/__fixtures__/private.json';
+import {
+  resultsStatusKinds,
+  statusKinds,
+  type PollError,
+  type PollState,
+} from '@plone-collective/polls';
+import closed from '@plone-collective/polls-fixtures/closed.json';
+import noVotes from '@plone-collective/polls-fixtures/no-votes.json';
+import open from '@plone-collective/polls-fixtures/open.json';
+import openAlways from '@plone-collective/polls-fixtures/open-always.json';
+import openClosing from '@plone-collective/polls-fixtures/open-closing.json';
+import openExpired from '@plone-collective/polls-fixtures/open-expired.json';
+import multiple from '@plone-collective/polls-fixtures/open-multiple.json';
+import openAnonymous from '@plone-collective/polls-fixtures/open-anonymous.json';
+import openAnonymousBlocked from '@plone-collective/polls-fixtures/open-anonymous-blocked.json';
+import openVoted from '@plone-collective/polls-fixtures/open-voted.json';
+import openVotedHidden from '@plone-collective/polls-fixtures/open-voted-hidden-results.json';
+import privatePoll from '@plone-collective/polls-fixtures/private.json';
 
 const PATH = '/a-poll';
 

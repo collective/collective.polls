@@ -16,8 +16,7 @@
     "paths": {
       "@plone/volto/*": ["../../volto/core/packages/volto/src/*"],
       "@plone-collective/volto-polls/*": ["./src/*"],
-      "@plone-collective/polls": ["../polls/src/index.ts"],
-      "@plone-collective/polls/*": ["../polls/src/*"]
+      "@plone-collective/polls-fixtures/*": ["../polls/src/__fixtures__/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],

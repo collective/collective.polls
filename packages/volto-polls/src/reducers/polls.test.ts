@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { latestPolls, polls, toPollError } from './polls';
 import { GET_LATEST_POLL, GET_POLL, VOTE_POLL } from '../constants/ActionTypes';
-import open from '@plone-collective/polls/__fixtures__/open.json';
-import openVoted from '@plone-collective/polls/__fixtures__/open-voted.json';
+import open from '@plone-collective/polls-fixtures/open.json';
+import openVoted from '@plone-collective/polls-fixtures/open-voted.json';
 
 describe('polls', () => {
   it('starts empty and ignores actions without a path', () => {

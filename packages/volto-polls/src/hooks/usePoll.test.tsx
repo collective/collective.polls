@@ -5,12 +5,12 @@ import { Provider } from 'react-redux';
 import { recordingStore } from '../testing/store';
 import usePoll from './usePoll';
 import { GET_POLL, VOTE_POLL } from '../constants/ActionTypes';
-import open from '@plone-collective/polls/__fixtures__/open.json';
-import openAnonymous from '@plone-collective/polls/__fixtures__/open-anonymous.json';
-import openVoted from '@plone-collective/polls/__fixtures__/open-voted.json';
-import closed from '@plone-collective/polls/__fixtures__/closed.json';
-import openClosing from '@plone-collective/polls/__fixtures__/open-closing.json';
-import openExpired from '@plone-collective/polls/__fixtures__/open-expired.json';
+import open from '@plone-collective/polls-fixtures/open.json';
+import openAnonymous from '@plone-collective/polls-fixtures/open-anonymous.json';
+import openVoted from '@plone-collective/polls-fixtures/open-voted.json';
+import closed from '@plone-collective/polls-fixtures/closed.json';
+import openClosing from '@plone-collective/polls-fixtures/open-closing.json';
+import openExpired from '@plone-collective/polls-fixtures/open-expired.json';
 
 function entry(data: unknown) {
   return {

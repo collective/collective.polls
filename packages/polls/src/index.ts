@@ -9,4 +9,4 @@ export * from './helpers/cookie';
 export * from './helpers/results';
 export * from './helpers/status';
 export * from './helpers/shuffle';
-export type * from './types/poll';
+export * from './types/poll';

@@ -4,8 +4,6 @@
   "description": "The poll logic that the Volto and Aurora frontends of Polls for Plone share: types, results and the vote cookie, with no UI.",
   "license": "MIT",
   "type": "module",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
   "keywords": [
     "plone",
     "polls",
@@ -26,19 +24,36 @@
   "publishConfig": {
     "access": "public"
   },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
-    "src",
-    "!**/*.test.ts",
-    "!**/__fixtures__/**",
+    "dist",
     "README.md",
     "CHANGELOG.md"
   ],
   "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "pnpm build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "tsup": "^8.5.0",
     "typescript": "^5.7.3",
     "vitest": "^3.1.2"
   }

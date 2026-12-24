@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import PollForm from './PollForm';
 import { renderInVolto } from '../../testing/render';
-import open from '@plone-collective/polls/__fixtures__/open.json';
-import multiple from '@plone-collective/polls/__fixtures__/open-multiple.json';
+import open from '@plone-collective/polls-fixtures/open.json';
+import multiple from '@plone-collective/polls-fixtures/open-multiple.json';
 
 const options = open.options;
 

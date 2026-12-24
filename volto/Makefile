@@ -71,11 +71,11 @@ install: ## Installs the add-on in a development environment
 	$(MAKE) build-deps
 
 .PHONY: start
-start: ## Starts Volto on port 3000, allowing reloading of the add-on during development
+start: build-deps ## Starts Volto on port 3000, allowing reloading of the add-on during development
 	RAZZLE_DEV_PROXY_API_PATH=$(PLONE_API_PATH) pnpm start
 
 .PHONY: build
-build: ## Build a production bundle for distribution of the project with the add-on
+build: build-deps ## Build a production bundle for distribution of the project with the add-on
 	pnpm build
 
 core/packages/registry/dist: $(shell find core/packages/registry/src -type f)
@@ -84,8 +84,11 @@ core/packages/registry/dist: $(shell find core/packages/registry/src -type f)
 core/packages/components/dist: $(shell find core/packages/components/src -type f)
 	pnpm --filter @plone/components build
 
+../packages/polls/dist: $(shell find ../packages/polls/src -type f)
+	pnpm --filter @plone-collective/polls build
+
 .PHONY: build-deps
-build-deps: core/packages/registry/dist core/packages/components/dist ## Build dependencies
+build-deps: core/packages/registry/dist core/packages/components/dist ../packages/polls/dist ## Build dependencies
 
 .PHONY: i18n
 i18n: ## Sync i18n
@@ -147,7 +150,7 @@ storybook-build: ../packages/polls/dist ## Build Storybook
 
 ## Acceptance
 .PHONY: acceptance-frontend-dev-start
-acceptance-frontend-dev-start: ## Start acceptance frontend in development mode
+acceptance-frontend-dev-start: build-deps ## Start acceptance frontend in development mode
 	RAZZLE_DEV_PROXY_API_PATH=$(ACCEPTANCE_PROXY_TO) pnpm start
 
 .PHONY: acceptance-frontend-prod-start

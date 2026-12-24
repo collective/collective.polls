@@ -8,7 +8,7 @@ import { recordingStore } from '../../../testing/store';
 import { renderInVolto } from '../../../testing/render';
 import { GET_POLL } from '../../../constants/ActionTypes';
 import type { PollContent } from '@plone-collective/polls';
-import open from '@plone-collective/polls/__fixtures__/open.json';
+import open from '@plone-collective/polls-fixtures/open.json';
 
 const content = {
   '@id': 'http://localhost:3000/folder/a-poll',

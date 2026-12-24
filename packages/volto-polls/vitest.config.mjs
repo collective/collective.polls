@@ -8,6 +8,7 @@ const packageDir = path.dirname(fileURLToPath(import.meta.url));
 const addonAlias = {
   '@plone-collective/volto-polls': path.resolve(packageDir, 'src'),
   '@plone-collective/polls': path.resolve(packageDir, '../polls/src'),
+  '@plone-collective/polls-fixtures': path.resolve(packageDir, '../polls/src/__fixtures__'),
   '@plone/volto': path.resolve(packageDir, '../../volto/core/packages/volto/src'),
 };
 
