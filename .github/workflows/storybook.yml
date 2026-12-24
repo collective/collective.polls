@@ -1,0 +1,84 @@
+name: Storybook
+
+# The repository's Storybook: the Aurora app's, with the Volto app's composed in
+# `volto/`. Builds both, tests every story of both, and, with
+# `artifacts-store`, uploads the build for the published site (docs-publish.yml).
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        required: true
+      artifacts-store:
+        default: false
+        type: boolean
+      artifacts-name-prefix:
+        type: string
+        required: false
+        default: 'storybook-artifacts'
+    outputs:
+      artifacts-name:
+        description: "Name of the uploaded Storybook artifact (only meaningful when artifacts-store: true)"
+        value: ${{ jobs.storybook.outputs.artifacts-name }}
+
+jobs:
+  storybook:
+    name: Storybook
+    runs-on: ubuntu-latest
+    outputs:
+      artifacts-name: ${{ steps.artifact-name.outputs.name }}
+
+    steps:
+      - name: Main checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The repository's Makefile reads its settings with repoplone.
+      - name: Setup uv
+        uses: plone/meta/.github/actions/setup_uv@2.x
+
+      # Each app is a pnpm workspace of its own, with its own pnpm version. The
+      # install builds the add-on's core package, which both apps need.
+      - name: Setup the Volto app
+        uses: plone/meta/.github/actions/setup_frontend@2.x
+        with:
+          node-version: ${{ inputs.node-version }}
+          working-directory: volto
+
+      - name: Setup the Aurora app
+        uses: plone/meta/.github/actions/setup_frontend@2.x
+        with:
+          node-version: ${{ inputs.node-version }}
+          working-directory: aurora
+
+      - name: Build the Storybooks
+        run: make storybook-build
+
+      - name: Install the browser of the story tests
+        run: make -C aurora install-acceptance
+
+      - name: Test the stories
+        run: make storybook-test
+
+      - name: Compute artifact name
+        id: artifact-name
+        shell: bash
+        env:
+          PREFIX: ${{ inputs.artifacts-name-prefix }}
+          REF_NAME: ${{ github.ref_name }}
+        # Artifact names cannot contain "/", which branch names such as
+        # dependabot/github_actions/... do, so replace it with "-".
+        run: |
+          echo "name=${PREFIX}-${REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
+
+      - name: Archive the Storybook artifacts
+        if: ${{ inputs.artifacts-store }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.artifact-name.outputs.name }}
+          path: .storybook-build
+          # `.storybook-build` is a hidden folder: without this, nothing is
+          # uploaded.
+          include-hidden-files: true
+          if-no-files-found: error

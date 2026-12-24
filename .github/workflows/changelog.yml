@@ -6,63 +6,50 @@ on:
       - main
 
 env:
-  base-branch: main
+  BASE_BRANCH: main
 
 permissions:
   contents: read
   pull-requests: read
 
 jobs:
-  config:
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip changelog') }}
-    uses: ./.github/workflows/config.yml
-
-
-  checks:
+  # `repoplone changelog check` reads the areas from repository.toml: one per
+  # package (collective.polls, @plone-collective/volto-polls,
+  # @plone-collective/aurora-polls, @plone-collective/polls) and the repository
+  # itself. An area that changed needs a news fragment in its own news/ folder.
+  check:
+    name: "Check for news fragments"
+    # Dependabot pull requests, and those labeled "skip changelog", need no
+    # news fragment.
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'skip changelog') }}
     runs-on: ubuntu-latest
-    needs:
-      - config
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           # Fetch all history
           fetch-depth: '0'
+          persist-credentials: false
 
-      - name: Setup uv
-        uses: plone/meta/.github/actions/setup_uv@2.x
-        with:
-          python-version: ${{ needs.config.outputs.python-version }}
-          working-directory: '.'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
 
-      - name: "Fetch base branch"
+      - name: Fetch the base branch
         run: |
           # Reference: https://github.com/actions/checkout/#fetch-all-branches.
-          git fetch --no-tags origin ${{ env.base-branch }}
+          git fetch --no-tags origin "${BASE_BRANCH}"
 
-      - name: "Backend: Check"
-        id: backend-changelog
-        if: ${{ always() && needs.config.outputs.changelog-backend == 'true' }}
+      - name: Check for news fragments
+        id: check
+        shell: bash
         run: |
-          uvx towncrier check --compare-with origin/${{ env.base-branch }} --config ${{ needs.config.outputs.path-backend }}/pyproject.toml --dir ${{ needs.config.outputs.path-backend }}/
+          # The outputs are written before the check fails, so the report
+          # below has them either way.
+          uvx --python 3.12 --prerelease=allow --from "repoplone>=2.0.0a5" repoplone changelog check --compare-with "origin/${BASE_BRANCH}" --github >> "$GITHUB_OUTPUT"
 
-      - name: "Frontend: Check"
-        id: frontend-changelog
-        if: ${{ always() && needs.config.outputs.changelog-frontend == 'true' }}
+      - name: Report
+        if: ${{ always() && steps.check.outputs.summary }}
+        env:
+          SUMMARY: ${{ steps.check.outputs.summary }}
         run: |
-          uvx towncrier check --compare-with origin/${{ env.base-branch }} --config ${{ needs.config.outputs.path-frontend }}/towncrier.toml --dir ${{ needs.config.outputs.path-frontend }}
-
-      - name: "Repository: Check"
-        id: repository-changelog
-        if: ${{ always() && needs.config.outputs.changelog-repository == 'true' }}
-        run: |
-          uvx towncrier check --compare-with origin/${{ env.base-branch }} --config ${{ needs.config.outputs.path-root }}/towncrier.toml --dir ${{ needs.config.outputs.path-root }}
-
-      - name: "Report check"
-        if: ${{ always() }}
-        run: |
-          echo '# Workflow Report' >> $GITHUB_STEP_SUMMARY
-          echo '| Job ID | Conclusion |' >> $GITHUB_STEP_SUMMARY
-          echo '| --- | --- |' >> $GITHUB_STEP_SUMMARY
-          echo '| backend |${{ steps.backend-changelog.conclusion }} |' >> $GITHUB_STEP_SUMMARY
-          echo '| frontend |${{ steps.frontend-changelog.conclusion }} |' >> $GITHUB_STEP_SUMMARY
-          echo '| repository |${{ steps.repository-changelog.conclusion }} |' >> $GITHUB_STEP_SUMMARY
+          echo "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"

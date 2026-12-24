@@ -1,0 +1,56 @@
+packages:
+  # The packages of this repository that the Aurora app uses
+  - '../packages/polls'
+  - '../packages/aurora-polls'
+  # Add-ons from other repositories, checked out in packages/, if any
+  - 'packages/*'
+  - 'packages/**/packages/*'
+  # The packages of a Plone Aurora checkout in `core/`, if any: see `.pnpmfile.cjs`
+  - 'core/packages/*'
+  - '!core/packages/volto*'
+
+# Plone Aurora, and its pnpm catalog, which `.pnpmfile.cjs` loads: the
+# versions of the `@plone/*` packages, React, React Router and the tools that
+# go with this release. The packages use them with `catalog:`. To upgrade:
+#
+#   pnpm add --config @plone/aurora@<version>
+#
+# Add a `catalog` here to add versions, or to change one of Plone Aurora's.
+# See https://pnpm.io/config-dependencies and https://pnpm.io/catalogs
+configDependencies:
+  '@plone/aurora': 1.0.0-alpha.39
+
+# Versions that Plone Aurora's catalog doesn't have: Storybook, for the app's
+# Storybook in `.storybook`, which also builds the stories of the core and of
+# the add-on. Keep `storybook` and every `@storybook/*` package at one exact
+# version: a Storybook that mixes versions fails to build.
+catalog:
+  '@storybook/addon-a11y': 10.4.0
+  '@storybook/addon-docs': 10.4.0
+  '@storybook/react-vite': 10.4.0
+  storybook: 10.4.0
+  # GitHub-flavored Markdown, such as tables, in the Storybook's guides
+  remark-gfm: ^4.0.1
+
+# pnpm waits a day before it installs a new release (`minimumReleaseAge`).
+# Install a Plone Aurora release, and the `@plone/*` packages that go with it,
+# as soon as it's out.
+minimumReleaseAgeExclude:
+  - '@plone/*'
+
+# The same overrides as Plone Aurora: one copy of React and Jotai.
+overrides:
+  react: ^19.2.7
+  react-dom: ^19.2.7
+  jotai: ^2.12.5
+
+allowBuilds:
+  '@swc/core': true
+  '@tailwindcss/oxide': true
+  esbuild: true
+  lightningcss-cli: true
+  msgpackr-extract: true
+  unrs-resolver: true
+  # A dependency of the Plone Aurora checkout that `make core` creates, which
+  # allows it too.
+  workerd: true

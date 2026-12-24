@@ -1,0 +1,84 @@
+{
+  "@id": "/images",
+  "@type": "Document",
+  "UID": "a720393b3c0240e5bd27c43fcd2cfd1e",
+  "allow_discussion": false,
+  "blocks": {
+    "main": {
+      "@type": "plate",
+      "value": [
+        {
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": "Images"
+            }
+          ],
+          "type": "title"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "Site images."
+            }
+          ],
+          "type": "p"
+        }
+      ]
+    }
+  },
+  "blocks_layout": {
+    "items": []
+  },
+  "changeNote": "",
+  "contributors": [],
+  "created": "2024-05-27T03:23:26+00:00",
+  "creators": [
+    "admin"
+  ],
+  "description": "Site images",
+  "effective": null,
+  "exclude_from_nav": true,
+  "expires": null,
+  "exportimport.constrains": {},
+  "exportimport.conversation": [],
+  "id": "images",
+  "is_folderish": true,
+  "language": "##DEFAULT##",
+  "layout": "document_view",
+  "lock": {
+    "locked": false,
+    "stealable": true
+  },
+  "modified": "2024-05-27T03:26:27+00:00",
+  "nav_title": null,
+  "preview_caption_link": null,
+  "review_state": "published",
+  "rights": "",
+  "subjects": [],
+  "title": "Images",
+  "type_title": "Page",
+  "version": "current",
+  "versioning_enabled": true,
+  "workflow_history": {
+    "simple_publication_workflow": [
+      {
+        "action": null,
+        "actor": "admin",
+        "comments": "",
+        "review_state": "private",
+        "time": "2024-05-27T03:23:26+00:00"
+      },
+      {
+        "action": "publish",
+        "actor": "admin",
+        "comments": "",
+        "review_state": "published",
+        "time": "2024-05-27T03:50:30+00:00"
+      }
+    ]
+  },
+  "working_copy": null,
+  "working_copy_of": null
+}

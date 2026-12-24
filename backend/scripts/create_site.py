@@ -1,5 +1,5 @@
 from AccessControl.SecurityManagement import newSecurityManager
-from collective.polls.interfaces import IBrowserLayer
+from demo.interfaces import IBrowserLayer
 from Products.CMFPlone.factory import _DEFAULT_PROFILE
 from Products.CMFPlone.factory import addPloneSite
 from Products.GenericSetup.tool import SetupTool
@@ -14,7 +14,7 @@ import transaction
 truthy = frozenset(("t", "true", "y", "yes", "on", "1"))
 
 
-def asbool(s):
+def asbool(s: object) -> bool:
     """Return the boolean value ``True`` if the case-lowered value of string
     input ``s`` is a :term:`truthy string`. If ``s`` is already one of the
     boolean values ``True`` or ``False``, return it."""
@@ -28,6 +28,9 @@ def asbool(s):
 
 DELETE_EXISTING = asbool(os.getenv("DELETE_EXISTING"))
 EXAMPLE_CONTENT = asbool(os.getenv("EXAMPLE_CONTENT", "1"))
+FRONTEND = os.getenv("FRONTEND", "volto")
+if FRONTEND not in ("volto", "aurora"):
+    raise ValueError(f"FRONTEND must be volto or aurora, not {FRONTEND!r}")
 
 app = makerequest(globals()["app"])
 
@@ -43,7 +46,9 @@ admin = app.acl_users.getUserById("admin")
 admin = admin.__of__(app.acl_users)
 newSecurityManager(None, admin)
 
-site_id = "Plone"
+# One site per frontend, so both example contents can live in one database:
+# the Volto site is "Plone", the Aurora site is created with SITE_ID=Aurora.
+site_id = os.getenv("SITE_ID", "Plone")
 payload = {
     "title": "Polls for Plone",
     "profile_id": _DEFAULT_PROFILE,
@@ -63,10 +68,11 @@ if site_id not in app.objectIds():
     transaction.commit()
 
     portal_setup: SetupTool = site.portal_setup
-    portal_setup.runAllImportStepsFromProfile("profile-collective.polls:default")
+    portal_setup.runAllImportStepsFromProfile("profile-demo:default")
     transaction.commit()
 
     if EXAMPLE_CONTENT:
-        portal_setup.runAllImportStepsFromProfile("profile-collective.polls:initial")
+        # The example content of the frontend the site serves: volto or aurora
+        portal_setup.runAllImportStepsFromProfile(f"profile-demo:{FRONTEND}")
         transaction.commit()
     app._p_jar.sync()

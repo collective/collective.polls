@@ -6,13 +6,14 @@ repository root::
 
     make backend-create-site   # once
     make backend-start
-    make frontend-start
+    make volto-start
 
 The scripts only read: none of them votes, edits, or saves, so running them
 leaves the site as it was.
 """
 
 import json
+import os
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -21,8 +22,15 @@ import pytest
 
 from .shot import HEIGHT, WIDTH, Shot
 
-#: The Volto frontend.
-FRONTEND = "http://localhost:3000"
+#: The Volto frontend. The defaults are the ports of the Makefiles; a copy
+#: running on other ports is given with the environment variables.
+VOLTO = os.getenv("VOLTO_URL", "http://localhost:3000")
+
+#: The Aurora frontend, against the Aurora site of the same backend.
+AURORA = os.getenv("AURORA_URL", "http://localhost:3100")
+
+#: The composed Storybook of both apps, served from ``.storybook-build``.
+STORYBOOK = os.getenv("STORYBOOK_URL", "http://localhost:6200")
 
 #: The Plone site, for the REST API.
 BACKEND = "http://localhost:8080/Plone"
@@ -75,11 +83,14 @@ def development_site() -> None:
     A server that is not running is a setup problem, not a failure of these
     scripts, and a wall of connection errors hides that.
     """
-    missing = [url for url in (BACKEND, FRONTEND) if not _reachable(url)]
+    missing = [
+        url for url in (BACKEND, VOLTO, AURORA, STORYBOOK) if not _reachable(url)
+    ]
     if missing:
         pytest.skip(
             f"Nothing answers at {', '.join(missing)}. Start the development "
-            f"site with `make backend-start` and `make frontend-start`."
+            f"site with `make backend-start`, the two frontends (`make volto-start` "
+            f"and `make aurora-start`), and serve the composed Storybook."
         )
 
 
@@ -119,12 +130,10 @@ def page_as_admin(page) -> Iterator:
     :raises RuntimeError: When the page still offers to log in.
     """
     token = _token(*ADMIN)
-    page.context.add_cookies(
-        [
-            {"name": "auth_token", "value": token, "url": FRONTEND},
-        ]
-    )
-    page.goto(FRONTEND)
+    page.context.add_cookies([
+        {"name": "auth_token", "value": token, "url": VOLTO},
+    ])
+    page.goto(VOLTO)
     page.wait_for_load_state("networkidle")
     # An anonymous page renders too: prove the sign in took.
     if page.locator("a[href^='/login']").count():

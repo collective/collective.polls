@@ -1,4 +1,7 @@
 version: 2
+# Every update carries the two labels below. Dependabot never writes news
+# fragments, so the labels exempt its pull requests from the changelog check.
+# Both labels must exist in the repository, otherwise they are silently ignored.
 updates:
 
   - package-ecosystem: "github-actions"
@@ -8,9 +11,76 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
-    # Dependabot never writes news fragments, so exempt its pull requests from
-    # the changelog check. Both labels must exist in the repository, otherwise
-    # they are silently ignored.
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "pip"
+    directory: "/packages/collective-polls"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "npm"
+    directory: "/volto"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "npm"
+    directory: "/aurora"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "npm"
+    directory: "/packages/polls"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "npm"
+    directory: "/packages/volto-polls"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "skip changelog"
+
+  - package-ecosystem: "npm"
+    directory: "/packages/aurora-polls"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
       - "skip changelog"

@@ -1,0 +1,88 @@
+{
+  "name": "@plone-collective/aurora-polls",
+  "version": "3.0.0-alpha.3",
+  "description": "Polls for Plone Aurora: the poll block, the poll view and the options widget, with the same data as the Volto add-on.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.ts",
+  "keywords": [
+    "aurora",
+    "plone",
+    "polls",
+    "react",
+    "aurora-addon"
+  ],
+  "author": "Franco Pellegrini",
+  "homepage": "https://github.com/collective/collective.polls#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collective/collective.polls.git",
+    "directory": "packages/aurora-polls"
+  },
+  "bugs": {
+    "url": "https://github.com/collective/collective.polls/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "index.ts",
+    "vite.extend.ts",
+    "components",
+    "config",
+    "helpers",
+    "locales",
+    "routes",
+    "styles",
+    "!**/*.test.ts",
+    "!**/*.test.tsx",
+    "!**/*.stories.tsx",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "vitest",
+    "check:ts": "tsc --project tsconfig.check.json",
+    "storybook-test": "vitest run"
+  },
+  "dependencies": {
+    "@plone-collective/polls": "workspace:^"
+  },
+  "peerDependencies": {
+    "@plone/aurora": ">=1.0.0-alpha.39 <2",
+    "@plone/client": ">=2.0.0-alpha.17 <3",
+    "@plone/cmsui": ">=1.0.0-alpha.23 <2",
+    "@plone/helpers": ">=2.0.0-alpha.13 <3",
+    "@plone/icons": ">=1.0.0-alpha.6 <2",
+    "@plone/quanta": ">=1.0.0-alpha.5 <2",
+    "@plone/registry": ">=4.0.0-alpha.8 <5",
+    "i18next": ">=26.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-i18next": ">=15.4.1",
+    "react-router": ">=8.5.0"
+  },
+  "devDependencies": {
+    "@plone/aurora": "catalog:",
+    "@plone/client": "catalog:",
+    "@plone/quanta": "catalog:",
+    "@plone/types": ">=3.0.0-alpha.14",
+    "@storybook/addon-a11y": "catalog:",
+    "@storybook/react-vite": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/jest-axe": "^3.5.9",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "i18next": "catalog:",
+    "jest-axe": "^8.0.0",
+    "jsdom": "^28.1.0",
+    "react-i18next": "catalog:",
+    "react-router": "catalog:",
+    "storybook": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

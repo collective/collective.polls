@@ -102,6 +102,7 @@ class Shot:
         element: Locator | None = None,
         full_page: bool = False,
         mask: Sequence[Locator] | None = None,
+        minimum: tuple[int, int] = MIN_ELEMENT,
     ) -> Path:
         """Photograph the page, or one element of it.
 
@@ -109,6 +110,8 @@ class Shot:
         :param element: Element to crop the capture to.
         :param full_page: Photograph the whole page, not only the window.
         :param mask: Elements to cover, such as dates that change between runs.
+        :param minimum: Smallest element to accept, in pixels. A component
+            that is small by nature, such as a single form, sets its own.
         :returns: The path written.
         :raises UnknownScreenshot: When no page references the name.
         :raises WrongElement: When the element is too small to be the subject.
@@ -120,10 +123,10 @@ class Shot:
         masks = list(mask or [])
         if element is not None:
             box = element.bounding_box()
-            if box is None or (box["width"], box["height"]) < MIN_ELEMENT:
+            if box is None or (box["width"], box["height"]) < minimum:
                 raise WrongElement(
                     f"The element for {name!r} is {box and (box['width'], box['height'])}"
-                    f" pixels, under {MIN_ELEMENT}: the selector matched the wrong one."
+                    f" pixels, under {minimum}: the selector matched the wrong one."
                 )
             element.screenshot(path=target, mask=masks, mask_color=MASK_COLOUR)
         else:

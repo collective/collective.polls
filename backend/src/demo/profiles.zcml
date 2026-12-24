@@ -1,0 +1,33 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="demo"
+    >
+
+  <genericsetup:registerProfile
+      name="default"
+      title="Polls demo: Install"
+      description="Install collective.polls in the demo site."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/default"
+      />
+
+  <genericsetup:registerProfile
+      name="volto"
+      title="Polls demo: Volto example content"
+      description="Example content for the Volto frontend: a page with the poll block, and polls of every kind."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/volto"
+      pre_handler=".setuphandlers.create_volto_example_content"
+      />
+
+  <genericsetup:registerProfile
+      name="aurora"
+      title="Polls demo: Aurora example content"
+      description="Example content for the Aurora frontend: a page with the poll block, and polls of every kind."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      directory="profiles/aurora"
+      pre_handler=".setuphandlers.create_aurora_example_content"
+      />
+
+</configure>

@@ -1,7 +1,7 @@
 ---
 name: "Instructions: Plone addon monorepo documentation"
 description: "Standards and guidelines for documentation files for Plone addons with backend and frontend components"
-applyTo: "README.md,docs/docs/**/*.md,docs/README.md,backend/README.md,frontend/README.md"
+applyTo: "README.md,docs/docs/**/*.md,docs/README.md,packages/*/README.md,volto/README.md,aurora/README.md"
 ---
 
 # Plone addon documentation standards
@@ -36,7 +36,7 @@ Always read the general rules for Plone documentation in ./general/docs.md
     - Review the code if necessary to explain it.
 
 
-## 3. backend/README.md
+## 3. packages/collective-polls/README.md
 
 - Must provide a clear overview of the addon
 - Will be viewed on PyPI
@@ -48,7 +48,7 @@ Always read the general rules for Plone documentation in ./general/docs.md
         - ❌: `- Behavior` .
     - Review the code if necessary to explain it.
 
-## 4. frontend/README.md
+## 4. packages/volto-polls/README.md, packages/aurora-polls/README.md, volto/README.md, aurora/README.md
 
 - Must provide a clear overview of the addon
 - Will be viewed on NPM

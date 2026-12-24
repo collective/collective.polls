@@ -1,0 +1,28 @@
+{
+  // The types of the Storybook: its configuration, and the stories and their
+  // helpers in `../packages`. The packages don't install Storybook, so
+  // `paths` resolves the two modules they import from it, and React, from
+  // this app, wherever the importing file is, as `vite.config.ts` does when
+  // it builds them. `paths` doesn't read a package's `exports`: it names the
+  // `types` file of each. Run it with `pnpm typecheck`.
+  "extends": "../tsconfig.json",
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "../../packages/aurora-polls/.storybook/*.ts",
+    "../../packages/aurora-polls/.storybook/*.tsx",
+    "../../packages/aurora-polls/**/*.stories.tsx"
+  ],
+  "exclude": ["../../packages/*/node_modules"],
+  "compilerOptions": {
+    "rootDirs": ["."],
+    "paths": {
+      "storybook/test": ["../node_modules/storybook/dist/test/index.d.ts"],
+      "@storybook/react-vite": [
+        "../node_modules/@storybook/react-vite/dist/index.d.ts"
+      ],
+      "react": ["../node_modules/@types/react"],
+      "react/*": ["../node_modules/@types/react/*"]
+    }
+  }
+}

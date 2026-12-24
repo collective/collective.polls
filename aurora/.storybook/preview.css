@@ -1,0 +1,23 @@
+/*
+ * In the app, Plone Aurora loads Tailwind, the token contract, the CMS UI's
+ * styles, with Quanta's, and the add-ons' styles. Here the Storybook does, in
+ * Aurora's cascade layer order.
+ *
+ * The theme, Agave by default, comes from the Theme menu of the toolbar:
+ * `preview.tsx` adds its tokens and content styles to the page.
+ */
+@layer theme, base, components, plone-components, plone-content, plone-layout, utilities, custom;
+
+@import '@plone/theming/styles/tailwind.css';
+@import '@plone/theming/styles/publicui.css';
+
+/* Quanta's colours, which the editor takes in Aurora, as the CMS UI loads them */
+@import '@plone/quanta/src/styles/colors.css' layer(theme);
+/* The add-on's styles */
+@import '../../packages/aurora-polls/styles/polls.css';
+
+/*
+ * The classes of Quanta's components, which Tailwind finds in its build: the
+ * app's Tailwind finds them the same way.
+ */
+@source '../node_modules/@plone/quanta/dist/index.js';

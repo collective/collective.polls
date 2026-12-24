@@ -1,20 +1,34 @@
-name: Acceptance CI
+name: Acceptance tests
 
-# Local reusable workflow. plone/meta's frontend-acceptance workflow still
-# installs Cypress, and neither Volto core nor plone/meta supports Playwright
-# yet, so this repository runs its own.
-
+# The Playwright acceptance tests of one frontend: the Volto app in `volto`, or
+# the Aurora app in `aurora`. Each app's Makefile starts the acceptance backend
+# with the example content of its own frontend (port 55001), and its production
+# frontend (ports 3000 and 3100).
 on:
   workflow_call:
     inputs:
+      name:
+        description: "Name of the frontend, for the job titles"
+        required: true
+        type: string
       node-version:
+        type: string
+        required: true
+      working-directory:
+        type: string
+        required: true
+      frontend-url:
+        description: "Address of the production frontend that the tests run against"
         type: string
         required: true
 
 jobs:
   acceptance:
-    name: "Acceptance tests (Playwright)"
+    name: "${{ inputs.name }}: Acceptance tests"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
 
     steps:
       - name: Main checkout
@@ -22,29 +36,59 @@ jobs:
         with:
           persist-credentials: false
 
+      # The acceptance server runs from the backend's environment, and the
+      # apps' Makefiles read their settings with repoplone.
       - name: Setup uv
         uses: plone/meta/.github/actions/setup_uv@2.x
+        with:
+          python-version: '3.13'
+          working-directory: '.'
+
+      - name: Install the backend
+        working-directory: backend
+        run: make install
 
       - name: Setup codebase
         uses: plone/meta/.github/actions/setup_frontend@2.x
         with:
           node-version: ${{ inputs.node-version }}
-          working-directory: frontend
+          working-directory: ${{ inputs.working-directory }}
 
       - name: Install the Playwright browser
-        run: make -C frontend install-acceptance
+        run: make install-acceptance
 
-      - name: Build the acceptance images
-        run: make acceptance-images-build
+      - uses: JarvusInnovations/background-action@v2
+        name: Start Servers
+        with:
+          working-directory: ${{ inputs.working-directory }}
+          run: |
+            make ci-acceptance-backend-start &
+            make acceptance-frontend-prod-start &
+
+          wait-on: |
+            http-get://localhost:55001/plone/++api++/@site
+            ${{ inputs.frontend-url }}
+
+          tail: true # true = stderr,stdout
+
+          log-output-resume: stderr
+
+          wait-for: 10m
+
+          log-output: stderr,stdout # same as true
+
+          log-output-if: failure
 
       - name: Run the acceptance tests
         run: make ci-acceptance-test
 
+      # Upload the Playwright report and traces
       - name: Upload the Playwright report and traces
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: playwright-acceptance-report
+          name: playwright-acceptance-report-${{ inputs.working-directory }}
           path: |
-            frontend/playwright-report
-            frontend/acceptance/results
+            ${{ inputs.working-directory }}/playwright-report
+            ${{ inputs.working-directory }}/acceptance/results
+          if-no-files-found: warn

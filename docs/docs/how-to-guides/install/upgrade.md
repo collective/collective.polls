@@ -26,8 +26,8 @@ See {doc}`/reference/upgrade-steps` for everything the upgrade does.
 
 1.  Back up the database.
 2.  Upgrade the site to Plone 6.2, following the [Plone upgrade guide](https://6.docs.plone.org/backend/upgrading/index.html).
-    The site must use Volto, with `plone.volto` installed.
-3.  Update `collective.polls` to version 3 in your backend, and add `@plone-collective/volto-polls` to your frontend, as in {doc}`backend` and {doc}`frontend`.
+    The site must have `plone.volto` installed.
+3.  Update `collective.polls` to version 3 in your backend, and add the frontend add-on of your frontend, `@plone-collective/volto-polls` or `@plone-collective/aurora-polls`, as in {doc}`backend` and {doc}`frontend`.
 4.  Restart the backend.
 5.  Log in as a site administrator, open **Site Setup**, then **Add-ons**.
     **collective.polls** is listed under **Updates available**.

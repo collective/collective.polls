@@ -1,0 +1,60 @@
+name: Release - build a Python package
+
+# Builds the sdist and the wheel of one Python package at the release tag,
+# checks their metadata, and uploads them as an artifact. Called by release.yml,
+# once per Python package, which publishes the artifacts to PyPI.
+#
+# This workflow does not publish: trusted publishing to PyPI does not work from
+# a reusable workflow, so the publish job stays in release.yml. It needs no
+# permissions beyond the caller's `contents: read`.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Tag to build"
+        required: true
+        type: string
+      name:
+        description: "Package name, for the job title"
+        required: true
+        type: string
+      path:
+        description: "Package folder, relative to the repository root"
+        required: true
+        type: string
+      artifact:
+        description: "Name of the artifact to upload"
+        required: true
+        type: string
+
+jobs:
+  build:
+    name: "Build ${{ inputs.name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ inputs.path }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Build
+        run: uv build --out-dir dist
+
+      - name: Check metadata
+        run: uvx twine check --strict dist/*
+
+      - name: Upload distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ inputs.path }}/dist/
+          if-no-files-found: error

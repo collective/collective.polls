@@ -1,4 +1,8 @@
-name: "Compute Config variables"
+name: "Config: Compute values used in workflow"
+
+# Reads repository.toml through repoplone: the apps, their versions, the image
+# name prefix and the paths each component watches. The component paths come
+# from repoplone, so a new package needs no change here.
 
 on:
   workflow_call:
@@ -12,21 +16,24 @@ on:
         type: string
         default: "3.14"
     outputs:
-      acceptance:
-        description: "Flag reporting if we should run the acceptance jobs"
-        value: ${{ jobs.config.outputs.acceptance }}
       backend:
         description: "Flag reporting if we should run the backend jobs"
         value: ${{ jobs.config.outputs.backend }}
-      devops:
-        description: "Flag reporting if we should run the devops jobs"
-        value: ${{ jobs.config.outputs.devops }}
+      volto:
+        description: "Flag reporting if we should run the Volto jobs"
+        value: ${{ jobs.config.outputs.volto }}
+      aurora:
+        description: "Flag reporting if we should run the Aurora jobs"
+        value: ${{ jobs.config.outputs.aurora }}
+      storybook:
+        description: "Flag reporting if we should run the Storybook jobs"
+        value: ${{ jobs.config.outputs.storybook }}
       docs:
-        description: "Flag reporting if we should run the docs jobs"
+        description: "Flag reporting if we should run the documentation jobs"
         value: ${{ jobs.config.outputs.docs }}
-      frontend:
-        description: "Flag reporting if we should run the frontend jobs"
-        value: ${{ jobs.config.outputs.frontend }}
+      deploy-docs:
+        description: "Whether this run publishes the documentation and the Storybook site"
+        value: ${{ jobs.config.outputs.deploy-docs }}
       base-tag:
         description: "Base tag to be used when creating container images"
         value: ${{ jobs.config.outputs.base-tag }}
@@ -40,57 +47,37 @@ on:
         description: "Python version to be used"
         value: ${{ inputs.python-version }}
       plone-version:
-        description: "Plone version to be used"
+        description: "Plone version of the backend"
         value: ${{ jobs.config.outputs.plone-version }}
       volto-version:
-        description: "Volto version to be used"
+        description: "Volto version of the Volto app"
         value: ${{ jobs.config.outputs.volto-version }}
-      path-backend:
-        description: "Path to the backend package"
-        value: ${{ jobs.config.outputs.path-backend }}
-      path-frontend:
-        description: "Path to the frontend package"
-        value: ${{ jobs.config.outputs.path-frontend }}
-      path-root:
-        description: "Path to the root of the repository"
-        value: ${{ jobs.config.outputs.path-root }}
-      changelog-backend:
-        description: "Flag reporting if we should run changelog jobs for the backend"
-        value: ${{ jobs.config.outputs.changelog-backend }}
-      changelog-frontend:
-        description: "Flag reporting if we should run changelog jobs for the frontend"
-        value: ${{ jobs.config.outputs.changelog-frontend }}
-      changelog-repository:
-        description: "Flag reporting if we should run changelog jobs for the repository"
-        value: ${{ jobs.config.outputs.changelog-repository }}
-      deploy-docs:
-        description: "Whether this repository publishes its documentation site"
-        value: ${{ jobs.config.outputs.deploy-docs }}
+      aurora-version:
+        description: "Aurora version of the Aurora app"
+        value: ${{ jobs.config.outputs.aurora-version }}
 
 jobs:
   config:
+    name: "Read the repository settings"
     runs-on: ubuntu-latest
     outputs:
-      acceptance: ${{ steps.filter.outputs.acceptance }}
-      backend: ${{ steps.filter.outputs.backend }}
-      devops: ${{ steps.filter.outputs.devops }}
-      docs: ${{ steps.filter.outputs.docs }}
-      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend == 'true' || steps.filter.outputs.ci == 'true' }}
+      volto: ${{ steps.filter.outputs.volto == 'true' || steps.filter.outputs.ci == 'true' }}
+      aurora: ${{ steps.filter.outputs.aurora == 'true' || steps.filter.outputs.ci == 'true' }}
+      storybook: ${{ steps.filter.outputs.storybook == 'true' || steps.filter.outputs.ci == 'true' || steps.deploy-docs.outputs.deploy-docs == 'true' }}
+      docs: ${{ steps.filter.outputs.docs == 'true' || steps.filter.outputs.ci == 'true' || steps.deploy-docs.outputs.deploy-docs == 'true' }}
+      deploy-docs: ${{ steps.deploy-docs.outputs.deploy-docs }}
       base-tag: ${{ steps.vars.outputs.base-tag }}
+      image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}
       plone-version: ${{ steps.vars.outputs.plone-version }}
-      volto-version: ${{ steps.vars.outputs.volto-version }}
-      image-name-prefix: ${{ steps.vars.outputs.image-name-prefix }}
-      deploy-docs: ${{ steps.vars.outputs.deploy-docs }}
-      changelog-backend: ${{ steps.filter.outputs.changelog-backend }}
-      changelog-frontend: ${{ steps.filter.outputs.changelog-frontend }}
-      changelog-repository: ${{ steps.filter.outputs.changelog-repository }}
-      path-backend: ${{ steps.vars.outputs.path-backend }}
-      path-frontend: ${{ steps.vars.outputs.path-frontend }}
-      path-root: ${{ steps.vars.outputs.path-root }}
+      volto-version: ${{ steps.repoplone.outputs.volto-version }}
+      aurora-version: ${{ steps.repoplone.outputs.aurora-version }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup uv
         uses: plone/meta/.github/actions/setup_uv@2.x
@@ -98,71 +85,68 @@ jobs:
           python-version: ${{ inputs.python-version }}
           working-directory: '.'
 
-      - name: Compute several vars needed for the CI
+      - name: Read the repository settings
+        id: repoplone
+        shell: bash
+        run: |
+          uvx --prerelease=allow --from "repoplone>=2.0.0a5" repoplone settings github-outputs >> "$GITHUB_OUTPUT"
+
+      # The backend's Makefile is the one place its Plone version is written.
+      - name: Compute the versions and the base tag
         id: vars
         shell: bash
         run: |
-          REPOSITORY_SETTINGS="$(uvx repoplone settings dump)"
-          # `repoplone` reports absolute paths, but the checks need them
-          # relative to the repository root.
-          ROOT="$(jq -r '.root_path' <<< "$REPOSITORY_SETTINGS")"
-          echo "image-name-prefix=$(jq -r '.container_images_prefix' <<< "$REPOSITORY_SETTINGS")" >> "$GITHUB_OUTPUT"
-          echo "plone-version=$(jq -r '.backend.base_package_version' <<< "$REPOSITORY_SETTINGS")" >> "$GITHUB_OUTPUT"
-          echo "volto-version=$(jq -r '.frontend.volto_version' <<< "$REPOSITORY_SETTINGS")" >> "$GITHUB_OUTPUT"
+          PLONE_VERSION="$(sed -n 's/^export PLONE_VERSION := //p' backend/Makefile)"
+          if [ -z "$PLONE_VERSION" ]; then
+            echo "No PLONE_VERSION in backend/Makefile" >&2
+            exit 1
+          fi
           echo "base-tag=sha-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-          echo "path-backend=$(jq -r '.backend.path' <<< "$REPOSITORY_SETTINGS" | sed "s|^${ROOT}/||")" >> "$GITHUB_OUTPUT"
-          echo "path-frontend=$(jq -r '.frontend.path' <<< "$REPOSITORY_SETTINGS" | sed "s|^${ROOT}/||")" >> "$GITHUB_OUTPUT"
-          echo "path-root=." >> "$GITHUB_OUTPUT"
-          echo "deploy-docs=${{ github.event.repository.private == false }}" >> $GITHUB_OUTPUT
+          echo "plone-version=$PLONE_VERSION" >> "$GITHUB_OUTPUT"
 
+      # One filter per component, from repoplone (its folder and the folders of
+      # its packages), plus the folders no component owns.
       - uses: dorny/paths-filter@v4.0.3
         id: filter
         with:
           filters: |
-            acceptance:
-              - '.github/workflows/*'
-              - 'backend/**'
-              - 'frontend/**'
-            backend:
-              - 'backend/**'
-              - '.github/workflows/backend*'
-            devops:
-              - 'devops/**'
-            docs:
-              - '.readthedocs.yaml'
-              - 'docs/**'
-              - '.github/workflows/docs.yaml'
-            frontend:
-              - 'frontend/**'
-              - '.github/workflows/frontend*'
-            changelog-backend:
-              - 'backend/**'
-            changelog-frontend:
-              - 'frontend/**'
-            changelog-repository:
+            ${{ steps.repoplone.outputs.paths-filter }}
+            ci:
               - '.github/**'
-              - '.vscode/**'
-              - 'devops/**'
-              - 'docs/**'
+              - 'repository.toml'
+              - 'Makefile'
               - 'docker-compose.yml'
-              - 'README.md'
+            storybook:
+              - 'volto/**'
+              - 'aurora/**'
+              - 'packages/**'
+              - '.github/workflows/storybook.yml'
+            docs:
+              - 'docs/**'
+              - '.readthedocs.yml'
+              - '.github/workflows/docs.yaml'
+              - '.github/workflows/docs-publish.yml'
+
+      # Publish on GitHub Pages from main, when the documentation, the
+      # Storybooks or the CI changed, and only from a public repository.
+      - name: Compute whether to deploy the documentation and the Storybook
+        id: deploy-docs
+        shell: bash
+        run: |
+          echo "deploy-docs=${{ github.event.repository.private == false && github.ref == 'refs/heads/main' && (steps.filter.outputs.storybook == 'true' || steps.filter.outputs.docs == 'true' || steps.filter.outputs.ci == 'true') }}" >> "$GITHUB_OUTPUT"
 
       - name: Test vars
         run: |
-          echo "base-tag: ${{ steps.vars.outputs.base-tag }}"
-          echo 'image-name-prefix: ${{ steps.vars.outputs.image-name-prefix }}'
+          echo 'base-tag: ${{ steps.vars.outputs.base-tag }}'
+          echo 'image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}'
           echo 'plone-version: ${{ steps.vars.outputs.plone-version }}'
-          echo 'volto-version: ${{ steps.vars.outputs.volto-version }}'
-          echo 'path-backend: ${{ steps.vars.outputs.path-backend }}'
-          echo 'path-frontend: ${{ steps.vars.outputs.path-frontend }}'
-          echo 'path-root: ${{ steps.vars.outputs.path-root }}'
-          echo 'deploy-docs: ${{ steps.vars.outputs.deploy-docs }}'
+          echo 'volto-version: ${{ steps.repoplone.outputs.volto-version }}'
+          echo 'aurora-version: ${{ steps.repoplone.outputs.aurora-version }}'
+          echo 'deploy-docs: ${{ steps.deploy-docs.outputs.deploy-docs }}'
           echo 'event-name: ${{ github.event_name }}'
-          echo 'Paths - acceptance: ${{ steps.filter.outputs.acceptance }}'
           echo 'Paths - backend: ${{ steps.filter.outputs.backend }}'
-          echo 'Paths - devops: ${{ steps.filter.outputs.devops }}'
+          echo 'Paths - volto: ${{ steps.filter.outputs.volto }}'
+          echo 'Paths - aurora: ${{ steps.filter.outputs.aurora }}'
+          echo 'Paths - storybook: ${{ steps.filter.outputs.storybook }}'
           echo 'Paths - docs: ${{ steps.filter.outputs.docs }}'
-          echo 'Paths - frontend: ${{ steps.filter.outputs.frontend }}'
-          echo 'Paths - changelog-backend: ${{ steps.filter.outputs.changelog-backend }}'
-          echo 'Paths - changelog-frontend: ${{ steps.filter.outputs.changelog-frontend }}'
-          echo 'Paths - changelog-repository: ${{ steps.filter.outputs.changelog-repository }}'
+          echo 'Paths - ci: ${{ steps.filter.outputs.ci }}'

@@ -1,0 +1,136 @@
+{
+  "@id": "/Plone",
+  "@type": "Plone Site",
+  "UID": "plone_site_root",
+  "allow_discussion": null,
+  "blocks": {
+    "main": {
+      "@type": "plate",
+      "value": [
+        {
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": "Polls for Plone"
+            }
+          ],
+          "type": "title"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "Showcase of collective.polls and @plone-collective/aurora-polls."
+            }
+          ],
+          "type": "p"
+        },
+        {
+          "@type": "poll",
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "header": "Latest poll",
+          "link_poll": true,
+          "mode": "latest",
+          "show_closed": false,
+          "show_total": true,
+          "type": "ploneBlock"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "Latest and chosen polls"
+            }
+          ],
+          "type": "h2"
+        },
+        {
+          "@type": "poll",
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "link_poll": true,
+          "mode": "latest",
+          "show_closed": false,
+          "show_total": true,
+          "type": "ploneBlock"
+        },
+        {
+          "@type": "poll",
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "link_poll": true,
+          "mode": "chosen",
+          "poll": [
+            {
+              "@id": "/all-polls/choose-a-captain",
+              "@type": "collective.polls.poll",
+              "title": "Choose a Captain"
+            }
+          ],
+          "type": "ploneBlock"
+        },
+        {
+          "@type": "poll",
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "link_poll": true,
+          "mode": "chosen",
+          "poll": [
+            {
+              "@id": "/all-polls/favorite-ship",
+              "@type": "collective.polls.poll",
+              "title": "Favorite Ship"
+            }
+          ],
+          "type": "ploneBlock"
+        }
+      ]
+    }
+  },
+  "blocks_layout": {
+    "items": []
+  },
+  "contributors": [],
+  "creators": [
+    "admin"
+  ],
+  "description": "Showcase of collective.polls and @plone-collective/aurora-polls",
+  "effective": null,
+  "expires": null,
+  "exportimport.constrains": {},
+  "exportimport.conversation": [],
+  "id": "Plone",
+  "is_folderish": true,
+  "items_total": 2,
+  "language": "##DEFAULT##",
+  "layout": "document_view",
+  "lock": {
+    "locked": false,
+    "stealable": true
+  },
+  "review_state": null,
+  "rights": "",
+  "subjects": [],
+  "title": "Polls for Plone",
+  "type_title": "Plone Site",
+  "workflow_history": {},
+  "working_copy": null,
+  "working_copy_of": null
+}

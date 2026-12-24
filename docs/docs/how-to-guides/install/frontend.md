@@ -1,17 +1,17 @@
 ---
 myst:
   html_meta:
-    "description": "Add the @plone-collective/volto-polls add-on to a Volto project."
-    "property=og:description": "Add the @plone-collective/volto-polls add-on to a Volto project."
+    "description": "Add the Volto or Aurora frontend add-on of collective.polls to a project."
+    "property=og:description": "Add the Volto or Aurora frontend add-on of collective.polls to a project."
     "property=og:title": "Install the frontend"
-    "keywords": "Plone, Volto, polls, install, frontend, pnpm"
+    "keywords": "Plone, Volto, Aurora, polls, install, frontend, pnpm"
 ---
 
 (how-to-install-frontend)=
 
 # Install the frontend
 
-Add `@plone-collective/volto-polls` to a Volto project.
+Add the frontend add-on of your choice to the project: `@plone-collective/volto-polls` for Volto, or `@plone-collective/aurora-polls` for Plone Aurora.
 
 Without it the backend stores polls, but nobody can see or vote in them: the poll view, the Poll block, and the options widget all come from the frontend add-on.
 
@@ -19,56 +19,62 @@ Do {doc}`backend` first.
 
 ## Requirements
 
-| | |
-|---|---|
-| Volto | 19 |
-| Package manager | pnpm |
+| | Volto | Aurora |
+| --- | --- | --- |
+| Frontend | Volto 19 | Plone Aurora 1.0.0-alpha.39 or later |
+| Package manager | pnpm | pnpm |
+| Package | `@plone-collective/volto-polls` | `@plone-collective/aurora-polls` |
 
 ## Add the add-on
 
-A [Cookieplone](https://github.com/plone/cookieplone) project has an add-on package of its own under `frontend/packages/`, and that package is where a project's add-ons are declared.
-Volto loads it from `volto.config.js`, and everything it names comes with it, so `volto.config.js` is not edited here.
+Both add-ons are installed with pnpm, and then listed in the project's configuration.
+The steps differ only in the file where the add-on is listed.
 
-1.  Edit `frontend/packages/<your-addon>/package.json`, naming `@plone-collective/volto-polls` in **both** keys.
+::::{tab-set}
 
-    ```json
-    {
-      "addons": [
-        "@plone-collective/volto-polls"
-      ],
-      "dependencies": {
-        "@plone-collective/volto-polls": "*"
-      }
-    }
-    ```
+:::{tab-item} Volto
 
-    The two do different jobs, and one without the other fails quietly.
-    `dependencies` is what fetches the package.
-    `addons` is what Volto reads to register it: an add-on only in `dependencies` is installed and never loaded, so polls have no view and there is no Poll block.
-
-2.  Install.
+1.  Install the package in your Volto project.
 
     ```shell
-    make frontend-install
+    pnpm add @plone-collective/volto-polls
     ```
 
-    Or from the frontend directory.
+2.  List it in the `addons` of `volto.config.js`.
+
+    ```javascript
+    const addons = ['@plone-collective/volto-polls'];
+    ```
+
+    Volto loads the add-ons in this order, so an add-on that replaces a component of the poll goes after this one.
+
+3.  Start the frontend, then edit a page, and check that **Poll** is in the list of blocks.
+
+:::
+
+:::{tab-item} Aurora
+
+1.  Install the package in your Aurora project.
 
     ```shell
-    cd frontend && make install
+    pnpm add @plone-collective/aurora-polls
     ```
 
-3.  Start.
+2.  Register it in `registry.config.ts`, after the Aurora addons.
 
-    ```shell
-    make frontend-start
+    ```typescript
+    import { addons } from '@plone/aurora/registry.config';
+
+    addons.push('@plone-collective/aurora-polls');
+
+    export { addons };
     ```
 
-    Or.
+3.  Start the frontend, then edit a page, and check that **Poll** is in the list of blocks.
 
-    ```shell
-    cd frontend && make start
-    ```
+:::
+
+::::
 
 ## Verify
 
@@ -76,21 +82,26 @@ Open any poll on the frontend.
 It shows its options, and a **Vote** button while it is open.
 
 If the page shows no options and no **Vote** button, the add-on is not registered.
-Check that it is in the `addons` key of your add-on's `package.json`, not only in `dependencies`, and re-run `make frontend-install`.
+Check the list of add-ons in the configuration file above, then restart the frontend.
 
-Then edit a page, and check that **Poll** is in the list of blocks.
+## Side by side
 
-## What the add-on registers
+The Volto and Aurora add-ons offer the same features.
+This table shows where each one is provided, and where it differs.
 
-| Piece | Is |
-|---|---|
-| Poll view | The default view of the `collective.polls.poll` type. |
-| Poll block | The `poll` block, also allowed inside Grid blocks. |
-| `poll_options` widget | Edits a poll's options. |
-| Content icon | A bar chart for the Poll type. |
-| `Poll`, `PollResultsGraph` | Components a project can replace. |
+| Feature | Volto | Aurora |
+| --- | --- | --- |
+| Poll view | Yes, the default view of the poll type | Yes, the default view of the poll type |
+| Poll block | Yes, in pages and Grid blocks | Yes, in pages |
+| Poll options widget | Yes, `poll_options` | Yes, `poll_options` |
+| Results as bars, pie, or numbers | Yes | Yes |
+| Replace the `Poll` component | Yes, from the registry | Yes, from the registry |
+| Replace the results chart | Yes, `PollResultsGraph` in the registry | No, the chart is chosen by the add-on |
+| Content icon for polls | Yes | No |
+| Translations | Nine languages, and English | English only |
+| Registered in | `volto.config.js` | `registry.config.ts` |
 
-The full surface is in {doc}`/reference/frontend`.
+The full surface of each add-on is in {doc}`/reference/frontend`.
 
 ## Next steps
 

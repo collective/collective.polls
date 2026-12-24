@@ -1,0 +1,128 @@
+{
+  "@id": "/all-polls",
+  "@type": "Document",
+  "UID": "025cf9356a7142f1a120418c2f1362af",
+  "allow_discussion": null,
+  "blocks": {
+    "main": {
+      "@type": "plate",
+      "value": [
+        {
+          "blockWidth": "default",
+          "children": [
+            {
+              "text": "All Polls"
+            }
+          ],
+          "type": "title"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "List of all polls we have on this site."
+            }
+          ],
+          "type": "p"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "Open Polls"
+            }
+          ],
+          "type": "h2"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "The polls that still accept votes."
+            }
+          ],
+          "type": "p"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "Previous Polls"
+            }
+          ],
+          "type": "h2"
+        },
+        {
+          "blockWidth": "narrow",
+          "children": [
+            {
+              "text": "The polls that are closed, with their results."
+            }
+          ],
+          "type": "p"
+        }
+      ]
+    }
+  },
+  "blocks_layout": {
+    "items": []
+  },
+  "changeNote": "",
+  "contributors": [],
+  "created": "2026-10-05T15:45:39+00:00",
+  "creators": [
+    "admin"
+  ],
+  "description": "List of all polls we have on this site",
+  "effective": "2026-10-05T16:06:00+00:00",
+  "exclude_from_nav": false,
+  "expires": null,
+  "exportimport.constrains": {
+    "immediately_addable_types": [
+      "collective.polls.poll"
+    ],
+    "locally_allowed_types": [
+      "Image",
+      "collective.polls.poll"
+    ]
+  },
+  "exportimport.conversation": [],
+  "id": "all-polls",
+  "is_folderish": true,
+  "language": "##DEFAULT##",
+  "layout": "document_view",
+  "lock": {
+    "locked": false,
+    "stealable": true
+  },
+  "modified": "2026-10-05T17:36:39+00:00",
+  "nav_title": null,
+  "preview_caption_link": null,
+  "review_state": "published",
+  "rights": "",
+  "subjects": [],
+  "title": "All Polls",
+  "type_title": "Page",
+  "version": "current",
+  "versioning_enabled": true,
+  "workflow_history": {
+    "simple_publication_workflow": [
+      {
+        "action": null,
+        "actor": "admin",
+        "comments": "",
+        "review_state": "private",
+        "time": "2026-10-05T15:45:39+00:00"
+      },
+      {
+        "action": "publish",
+        "actor": "admin",
+        "comments": "",
+        "review_state": "published",
+        "time": "2026-10-05T16:06:24+00:00"
+      }
+    ]
+  },
+  "working_copy": null,
+  "working_copy_of": null
+}
