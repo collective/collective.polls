@@ -39,11 +39,11 @@ export const PollResults = ({
   const Graph = GRAPHS[graph] ?? ResultsNumbers;
   return (
     <section className={`poll-results poll-results--${graph}`}>
-      <h3 className="poll-results__heading">
+      <h2 className="poll-results__heading">
         {closed
           ? t('polls.results.final', { defaultValue: 'Results' })
           : t('polls.results.partial', { defaultValue: 'Partial results' })}
-      </h3>
+      </h2>
       <Graph results={results} />
     </section>
   );

@@ -83,9 +83,9 @@ export const PollResults = ({
   const Graph = graphComponent(graph);
   return (
     <section className={`poll-results poll-results--${graph}`}>
-      <h3 className="poll-results__heading">
+      <h2 className="poll-results__heading">
         {intl.formatMessage(closed ? messages.final : messages.partial)}
-      </h3>
+      </h2>
       <Graph results={results} />
     </section>
   );
