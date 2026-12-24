@@ -2,12 +2,16 @@
 ARG VOLTO_VERSION=latest
 FROM plone/frontend-builder:${VOLTO_VERSION} AS builder
 
-COPY --chown=node packages/volto-polls /app/packages/volto-polls
-COPY --chown=node volto.config.js /app/
-COPY --chown=node package.json /app/package.json.temp
-COPY --chown=node mrs.developer.json /app/
-COPY --chown=node pnpm-workspace.yaml /app/
-COPY --chown=node pnpm-lock.yaml /app/pnpm-lock.yaml
+# Built from the repository root: `docker build . -f volto/Dockerfile`. The
+# workspace in `pnpm-workspace.yaml` names the add-ons as `../packages/<name>`:
+# next to `/app`, they are at `/packages/<name>`.
+COPY --chown=node packages/polls /packages/polls
+COPY --chown=node packages/volto-polls /packages/volto-polls
+COPY --chown=node volto/volto.config.js /app/
+COPY --chown=node volto/package.json /app/package.json.temp
+COPY --chown=node volto/mrs.developer.json /app/
+COPY --chown=node volto/pnpm-workspace.yaml /app/
+COPY --chown=node volto/pnpm-lock.yaml /app/pnpm-lock.yaml
 
 RUN --mount=type=cache,id=pnpm,target=/app/.pnpm-store,uid=1000 <<EOT
     set -e
@@ -29,6 +33,8 @@ LABEL maintainer="Franco Pellegrini <frapell@ravvit.net>" \
       org.label-schema.vendor="Franco Pellegrini"
 
 COPY --from=builder /app/ /app/
+# The workspace links in `node_modules` point to the add-ons.
+COPY --from=builder /packages/ /packages/
 
 RUN <<EOT
     set -e
