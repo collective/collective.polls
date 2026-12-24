@@ -1,0 +1,62 @@
+{
+  "polls": {
+    "status": {
+      "thanks": "Thanks for your vote",
+      "closed": "This poll is closed.",
+      "notOpen": "This poll is not open yet.",
+      "alreadyVoted": "You already voted in this poll.",
+      "notAllowed": "You are not authorized to vote",
+      "anonymousBlocked": "Anonymous user won't be able to vote, you forgot to publish the parent folder, you must sent back the poll to private state, publish the parent folder and open the poll again",
+      "voteFailed": "Your vote could not be registered. Please try again.",
+      "unavailable": "Nothing to see here",
+      "resultsAfterVote": "The results will be shown after you vote.",
+      "resultsWhenClosed": "The results will be shown when the poll is closed."
+    },
+    "deadline": "Voting closes on {{date}}.",
+    "totalVotes": "Total votes:",
+    "showPartial": "Show partial results",
+    "form": {
+      "selectOne": "Select one option",
+      "selectUpTo": "Select up to {{count}} options",
+      "vote": "Vote"
+    },
+    "results": {
+      "caption": "Poll results",
+      "option": "Option",
+      "votes": "Votes",
+      "percentage": "Percentage",
+      "final": "Results",
+      "partial": "Partial results"
+    },
+    "widget": {
+      "options": "Options",
+      "option": "Option {{number}}",
+      "up": "Move option up",
+      "down": "Move option down",
+      "remove": "Delete Option",
+      "add": "Add Option",
+      "tooFew": "You need to provide at least two options for a poll."
+    },
+    "block": {
+      "title": "Poll",
+      "settings": "Settings",
+      "mode": "Which poll",
+      "modeDescription": "Which poll to show in the block.",
+      "latest": "Latest opened poll",
+      "chosen": "A chosen poll",
+      "chosenPoll": "Chosen poll",
+      "display": "Show",
+      "displayDescription": "Show only the results to place them apart from the vote. They appear when the poll lets the visitor see them.",
+      "displayPoll": "The poll",
+      "displayResults": "Only the results",
+      "header": "Header",
+      "headerDescription": "The header for the block. Leave empty for none.",
+      "showTotal": "Show total votes",
+      "showTotalDescription": "Show the number of collected votes so far.",
+      "showClosed": "Show closed polls",
+      "showClosedDescription": "When no poll is open, show the results of the latest closed one instead.",
+      "linkPoll": "Add a link to the poll",
+      "empty": "There is no poll to show."
+    }
+  }
+}

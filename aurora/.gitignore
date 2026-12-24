@@ -1,0 +1,19 @@
+.*project
+.settings/
+.vscode
+*~
+acceptance/node_modules
+acceptance/results/
+playwright-report/
+test-results/
+.storybook-build
+build
+node_modules
+results
+.react-router
+.plone
+# The add-on locales, generated for the app
+/public/locales/
+# The Plone Aurora checkout of `make core`
+/core
+/stats*
