@@ -62,8 +62,24 @@ The percentages can add up to more than 100: when everyone picks two options, th
 
 That is why a multiple choice poll set to a pie chart shows bars: a pie shows parts of one whole, and these shares are not.
 
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-multiple-choice-volto.png
+:alt: A multiple choice poll in Volto, Away team, whose legend says Select up to 2 options above a list of checkboxes
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-multiple-choice-aurora.png
+:alt: A multiple choice poll in Aurora, Away team, with the same legend and checkboxes
+```
+:::
+::::
+
 ```{image} /_static/screens/poll-multiple-choice.png
-:alt: A multiple choice poll, Away team, whose legend says Select up to 2 options above a list of checkboxes
+:alt: A multiple choice poll, Away team, in Volto and in Aurora, side by side
 ```
 
 ## Who sees the results
@@ -75,8 +91,24 @@ That is why a multiple choice poll set to a pie chart shows bars: a pie shows pa
 | Voters, while the poll is open | When **Show partial results** is **After voting** or **Always, even before voting** |
 | Visitors who did not vote, while the poll is open | Only when **Show partial results** is **Always, even before voting** |
 
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-closed-results-volto.png
+:alt: A closed poll in Volto, Choose a Captain, saying This poll is closed above its results as a pie chart
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-closed-results-aurora.png
+:alt: A closed poll in Aurora, Choose a Captain, saying This poll is closed above its results
+```
+:::
+::::
+
 ```{image} /_static/screens/poll-closed-results.png
-:alt: A closed poll, Choose a Captain, saying This poll is closed above its results as a pie chart
+:alt: A closed poll, Choose a Captain, in Volto and in Aurora, side by side
 ```
 
 ## Why anonymous answers do not say who voted

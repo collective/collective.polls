@@ -200,7 +200,7 @@ docs-clean:  ## Remove the documentation build
 	$(MAKE) -C "./docs/" clean
 
 .PHONY: docs-screenshots
-docs-screenshots:  ## Capture the documentation's screenshots; needs the backend, Volto and Aurora running
+docs-screenshots:  ## Capture both frontends' screenshots and compose the comparisons; needs the backend, Volto, Aurora and the composed Storybook running
 	$(MAKE) -C "./docs/" screenshots
 
 ###########################################

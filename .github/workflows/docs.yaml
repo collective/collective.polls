@@ -35,11 +35,10 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          cache-dependency-glob: docs/uv.lock
+          cache-dependency-glob: packages/collective-polls/pyproject.toml
 
       - name: Setup Python
         run: uv python install ${{ inputs.python-version }}
-        working-directory: docs
 
       - name: Install the documentation toolchain
         run: make docs-install

@@ -3,8 +3,10 @@
 A content type, workflow, and Volto block for conducting online polls in Plone, for anonymous and logged-in users.
 
 This is the Plone backend add-on.
-Its frontends are [`@plone-collective/volto-polls`](../volto-polls/README.md) for Volto and [`@plone-collective/aurora-polls`](../aurora-polls/README.md) for Plone Aurora.
+Its frontends are [`@plone-collective/volto-polls`](https://github.com/collective/collective.polls/blob/main/packages/volto-polls/README.md) for Volto and [`@plone-collective/aurora-polls`](https://github.com/collective/collective.polls/blob/main/packages/aurora-polls/README.md) for Plone Aurora.
 A site needs this backend add-on and one of the frontend add-ons.
+
+![The options of a poll in its form, in Volto and in Aurora, side by side](https://raw.githubusercontent.com/collective/collective.polls/main/docs/docs/_static/screens/poll-options-widget.png)
 
 ## Features
 

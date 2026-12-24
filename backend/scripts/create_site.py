@@ -46,7 +46,9 @@ admin = app.acl_users.getUserById("admin")
 admin = admin.__of__(app.acl_users)
 newSecurityManager(None, admin)
 
-site_id = "Plone"
+# One site per frontend, so both example contents can live in one database:
+# the Volto site is "Plone", the Aurora site is created with SITE_ID=Aurora.
+site_id = os.getenv("SITE_ID", "Plone")
 payload = {
     "title": "Polls for Plone",
     "profile_id": _DEFAULT_PROFILE,

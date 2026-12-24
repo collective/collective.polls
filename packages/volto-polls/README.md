@@ -3,9 +3,11 @@
 The Volto add-on of collective.polls.
 It shows polls in Plone 6 sites with the Volto frontend, and lets visitors vote in them.
 
-A site needs the backend add-on too: [`collective.polls`](../collective-polls/README.md) stores the polls and their votes.
-For the Plone Aurora frontend, use the counterpart package, [`@plone-collective/aurora-polls`](../aurora-polls/README.md), which offers the same features.
-Both build on the framework-independent [`@plone-collective/polls`](../polls/README.md) core.
+A site needs the backend add-on too: [`collective.polls`](https://github.com/collective/collective.polls/blob/main/packages/collective-polls/README.md) stores the polls and their votes.
+For the Plone Aurora frontend, use the counterpart package, [`@plone-collective/aurora-polls`](https://github.com/collective/collective.polls/blob/main/packages/aurora-polls/README.md), which offers the same features.
+Both build on the framework-independent [`@plone-collective/polls`](https://github.com/collective/collective.polls/blob/main/packages/polls/README.md) core.
+
+![The home page of a Volto site with three Poll blocks, as a visitor sees them](https://raw.githubusercontent.com/collective/collective.polls/main/docs/docs/_static/screens/home-poll-blocks-volto.png)
 
 ## Features
 

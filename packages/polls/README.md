@@ -9,10 +9,12 @@ A Volto or Aurora site gets it through its add-on, so most projects never instal
 
 The counterparts of this package are:
 
-- [`@plone-collective/volto-polls`](../volto-polls/README.md), the Volto add-on, which renders polls with React.
-- [`@plone-collective/aurora-polls`](../aurora-polls/README.md), the Plone Aurora add-on, which renders the same features.
+- [`@plone-collective/volto-polls`](https://github.com/collective/collective.polls/blob/main/packages/volto-polls/README.md), the Volto add-on, which renders polls with React.
+- [`@plone-collective/aurora-polls`](https://github.com/collective/collective.polls/blob/main/packages/aurora-polls/README.md), the Plone Aurora add-on, which renders the same features.
 
-The backend add-on that serves the polls is [`collective.polls`](../collective-polls/README.md).
+The backend add-on that serves the polls is [`collective.polls`](https://github.com/collective/collective.polls/blob/main/packages/collective-polls/README.md).
+
+![The page of an open poll in Volto and in Aurora, side by side: both frontends draw it with this core](https://raw.githubusercontent.com/collective/collective.polls/main/docs/docs/_static/screens/poll-voting.png)
 
 ## What it contains
 

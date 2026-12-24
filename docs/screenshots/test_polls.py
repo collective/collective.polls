@@ -1,12 +1,20 @@
 """Capture polls as visitors and editors see them in the example content.
 
-Every script only reads: the add form and the page editor are photographed and
-left without saving, and nobody votes.
+Each capture is written twice, once per frontend, as ``<name>-volto.png`` and
+``<name>-aurora.png``; ``compose.py`` then places the two side by side. The
+pages here are the live pages of the two sites, with the same polls. The
+states the example content does not have are in ``test_stories.py``.
+
+Every script only reads: the add form is photographed and left without saving,
+and nobody votes.
 """
 
-from .conftest import FRONTEND
+import pytest
 
-#: The example content's polls.
+from .conftest import AURORA, VOLTO
+
+#: The example content's polls, in both sites.
+FAVORITE_SHIP = "/all-polls/favorite-ship"
 AWAY_TEAM = "/all-polls/away-team"
 CHOOSE_A_CAPTAIN = "/all-polls/choose-a-captain"
 
@@ -15,6 +23,17 @@ ADD_POLL = "/all-polls/add?type=collective.polls.poll"
 
 #: The add form itself; a bare ``form`` would match the header's search box.
 ADD_FORM = "#page-add .ui.raised.segments"
+
+#: Each frontend, with the element that shows its poll is ready to photograph.
+#: The Volto and Aurora markup differ where the results are drawn.
+FRONTENDS = [
+    pytest.param("volto", VOLTO, ".poll-results-pie", id="volto"),
+    pytest.param("aurora", AURORA, ".poll-block .poll", id="aurora"),
+]
+
+
+#: What shows a closed poll's results, inside its view, per frontend.
+RESULTS = {"volto": ".poll-results-pie", "aurora": "table"}
 
 
 def _open_tab(page, title: str) -> None:
@@ -26,54 +45,71 @@ def _open_tab(page, title: str) -> None:
     page.locator(".menu .item").filter(has_text=title).first.click()
 
 
-def test_home_poll_blocks(anonymous_page, shot) -> None:
-    """The home page: three Poll blocks in a grid, as a visitor sees them."""
-    anonymous_page.goto(FRONTEND)
-    anonymous_page.wait_for_selector(".poll-results-pie")
-    shot.capture("home-poll-blocks")
+@pytest.mark.parametrize(("frontend", "base", "ready"), FRONTENDS)
+def test_home_poll_blocks(frontend, base, ready, anonymous_page, shot) -> None:
+    """The home page: its Poll blocks, as a visitor sees them.
+
+    :param frontend: ``volto`` or ``aurora``, for the file name.
+    :param base: The frontend's address.
+    :param ready: An element that shows the poll blocks have loaded.
+    """
+    anonymous_page.goto(base)
+    anonymous_page.wait_for_selector(ready, state="attached")
+    shot.capture(f"home-poll-blocks-{frontend}")
 
 
-def test_poll_multiple_choice(anonymous_page, shot) -> None:
-    """A multiple choice poll's form, with its checkboxes."""
-    anonymous_page.goto(f"{FRONTEND}{AWAY_TEAM}")
-    anonymous_page.wait_for_selector(".poll-form input[type=checkbox]")
-    shot.capture("poll-multiple-choice", element=anonymous_page.locator(".poll-view"))
+@pytest.mark.parametrize(("frontend", "base", "ready"), FRONTENDS)
+def test_poll_voting(frontend, base, ready, anonymous_page, shot) -> None:
+    """An open single choice poll's page: the choices and the vote button.
+
+    :param frontend: ``volto`` or ``aurora``, for the file name.
+    :param base: The frontend's address.
+    :param ready: Unused here: the page is ready when its choices are.
+    """
+    anonymous_page.goto(f"{base}{FAVORITE_SHIP}")
+    anonymous_page.wait_for_selector(".poll-view input[type=radio]", state="attached")
+    shot.capture(
+        f"poll-voting-{frontend}", element=anonymous_page.locator(".poll-view")
+    )
 
 
-def test_poll_closed_results(anonymous_page, shot) -> None:
-    """A closed poll's final results, which every visitor sees."""
-    anonymous_page.goto(f"{FRONTEND}{CHOOSE_A_CAPTAIN}")
-    anonymous_page.wait_for_selector(".poll-results-pie")
-    shot.capture("poll-closed-results", element=anonymous_page.locator(".poll-view"))
+@pytest.mark.parametrize(("frontend", "base", "ready"), FRONTENDS)
+def test_poll_multiple_choice(frontend, base, ready, anonymous_page, shot) -> None:
+    """A multiple choice poll's page, with its checkboxes.
+
+    :param frontend: ``volto`` or ``aurora``, for the file name.
+    :param base: The frontend's address.
+    :param ready: Unused here: the page is ready when its choices are.
+    """
+    anonymous_page.goto(f"{base}{AWAY_TEAM}")
+    anonymous_page.wait_for_selector(
+        ".poll-view input[type=checkbox]", state="attached"
+    )
+    shot.capture(
+        f"poll-multiple-choice-{frontend}", element=anonymous_page.locator(".poll-view")
+    )
 
 
-def test_poll_add_voting(page_as_admin, shot) -> None:
-    """The Voting tab of the add form, with the options widget."""
-    page_as_admin.goto(f"{FRONTEND}{ADD_POLL}")
-    _open_tab(page_as_admin, "Voting")
-    page_as_admin.wait_for_selector(".poll-options-widget")
-    shot.capture("poll-add-voting", element=page_as_admin.locator(ADD_FORM))
+@pytest.mark.parametrize(("frontend", "base", "ready"), FRONTENDS)
+def test_poll_closed_results(frontend, base, ready, anonymous_page, shot) -> None:
+    """A closed poll's final results, which every visitor sees.
+
+    :param frontend: ``volto`` or ``aurora``, for the file name.
+    :param base: The frontend's address.
+    :param ready: An element that shows the results have loaded.
+    """
+    anonymous_page.goto(f"{base}{CHOOSE_A_CAPTAIN}")
+    anonymous_page.wait_for_selector(
+        f".poll-view {RESULTS[frontend]}", state="attached"
+    )
+    shot.capture(
+        f"poll-closed-results-{frontend}", element=anonymous_page.locator(".poll-view")
+    )
 
 
 def test_poll_add_results(page_as_admin, shot) -> None:
-    """The Results tab of the add form."""
-    page_as_admin.goto(f"{FRONTEND}{ADD_POLL}")
+    """The Results tab of the add form. Volto only: Aurora has no add form."""
+    page_as_admin.goto(f"{VOLTO}{ADD_POLL}")
     _open_tab(page_as_admin, "Results")
     page_as_admin.wait_for_selector("text=Show partial results")
     shot.capture("poll-add-results", element=page_as_admin.locator(ADD_FORM))
-
-
-def test_poll_block_settings(page_as_admin, shot) -> None:
-    """The home page in the editor, with a Poll block's settings open."""
-    page_as_admin.goto(f"{FRONTEND}/edit")
-    block = page_as_admin.locator(".block-editor-poll:not(.contained)").first
-    block.wait_for()
-    # Clicking the block's corner selects it without following the poll link.
-    block.click(position={"x": 20, "y": 20})
-    page_as_admin.wait_for_selector("text=Which poll")
-    # The sidebar alone: selecting the block scrolls the page by an amount
-    # that varies between runs, so a whole-window capture never repeats.
-    shot.capture(
-        "poll-block-settings",
-        element=page_as_admin.locator(".sidebar-container"),
-    )

@@ -65,31 +65,19 @@ It has extensive comments for each part, often with links to the authoritative d
 
 ### Manage dependencies
 
-The documentation's requirements are in the `dev` dependency group of `pyproject.toml`.
-
-To add a requirement, use the following command.
-
-```shell
-uv add --dev my-requirement
-```
-
-To remove a requirement, use the following command.
-
-```shell
-uv remove --dev my-requirement
-```
+The documentation's requirements are the `docs` extra of `packages/collective-polls/pyproject.toml`, and they are installed into the root `.venv` with `make docs-install`.
+To add a requirement, add it to that list, then run `make docs-install` again.
 
 After adding a Sphinx extension, also add it to the `extensions` key of `conf.py`.
 See also uv's documentation, [Development dependencies](https://docs.astral.sh/uv/concepts/projects/dependencies/#development-dependencies).
 
 ### Capture the screenshots
 
-The screenshots are captured from the development site's example content by Playwright scripts.
-See `screenshots/README.md`, then issue the following commands with the site running.
+The screenshots are captured by Playwright scripts, from both frontends: the Volto and the Aurora sites of the development backend, and the composed Storybook of both apps.
+See `screenshots/README.md` for the servers to start, then issue the following commands.
 
 ```shell
-make screenshots-install
-make screenshots
+make docs-screenshots
 ```
 
 ### Replace static files

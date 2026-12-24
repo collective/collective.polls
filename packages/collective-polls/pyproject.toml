@@ -54,6 +54,33 @@ test = [
     "pytest-plone>=1.1.0",
     "mypy",
 ]
+# The documentation, built by `make docs-build` from the root virtual
+# environment: `make docs-install` installs these.
+docs = [
+    "graphviz",
+    "linkify-it-py",
+    "myst-parser",
+    "plone-sphinx-theme",
+    "sphinx-autobuild",
+    "sphinx-copybutton",
+    "sphinx-design",
+    "sphinx-examples",
+    "sphinx-notfound-page",
+    "sphinx-reredirects",
+    "sphinx-sitemap",
+    "sphinx-tippy",
+    "sphinxcontrib-httpdomain",
+    "sphinxcontrib-httpexample",
+    "sphinxcontrib-mermaid",
+    "sphinxext-opengraph",
+    "vale",
+]
+# The screenshots of the documentation; see docs/screenshots/README.md.
+screenshots = [
+    "playwright",
+    "pytest",
+    "pytest-playwright",
+]
 
 [project.urls]
 Homepage = "https://github.com/collective/collective.polls"

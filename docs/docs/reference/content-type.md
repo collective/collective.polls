@@ -32,8 +32,24 @@ The title is the poll's question, and the description is shown below it.
 | `shuffle_options` | Shuffle options | Boolean | `false` | Shows the options in a random order to each voter. |
 | `close_date` | Closing date | Date and time | empty | When voting ends, see {ref}`concepts-closing-date`. Leave empty to close the poll by hand only. |
 
-```{image} /_static/screens/poll-add-voting.png
-:alt: The Voting tab of the form that adds a poll, with the options widget
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-options-widget-volto.png
+:alt: The options widget of the Volto form that adds a poll, with the options listed
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-options-widget-aurora.png
+:alt: The options widget of Aurora for the options of a poll, with the options listed
+```
+:::
+::::
+
+```{image} /_static/screens/poll-options-widget.png
+:alt: The options widget in Volto and in Aurora, side by side
 ```
 
 ## Results fieldset
@@ -42,6 +58,8 @@ The title is the poll's question, and the description is shown below it.
 |---|---|---|---|---|
 | `show_results` | Show partial results | Choice | `after_vote` | Who sees the results while the poll is open: `never` (Only when the poll is closed), `after_vote` (After voting), or `always` (Always, even before voting). The vocabulary is `collective.polls.ShowResults`. |
 | `results_graph` | Graph | Choice | `bar` | How to draw the results: `bar` (Bar Chart), `pie` (Pie Chart), or `numbers` (Numbers Only). The vocabulary is `collective.polls.ResultsGraph`. |
+
+The add form belongs to Volto: the Aurora add-on does not provide one, so the Results tab has a Volto picture only.
 
 ```{image} /_static/screens/poll-add-results.png
 :alt: The Results tab of the form that adds a poll: Show partial results, and Graph

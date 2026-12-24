@@ -24,8 +24,24 @@ Use this to keep a page showing whatever poll is current.
 The block searches the whole site, or the whole language folder in a multilingual site, and shows the newest poll by creation date.
 It shows nothing to visitors when there is no poll to show.
 
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-settings-volto.png
+:alt: The settings of a Poll block in Volto, in the sidebar: Which poll, Show closed polls, Header, Show total votes, and Add a link to the poll
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-settings-aurora.png
+:alt: The Poll block in Aurora's editor, with its poll. Aurora edits the settings in its own block editor, which this picture does not show
+```
+:::
+::::
+
 ```{image} /_static/screens/poll-block-settings.png
-:alt: The settings of a Poll block in the sidebar: Which poll, Show closed polls, Header, Show total votes, and Add a link to the poll
+:alt: The settings of a Poll block in Volto, and the Poll block in Aurora's editor, side by side
 ```
 
 ## Show a chosen poll

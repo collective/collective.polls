@@ -56,3 +56,128 @@ A graph type without a registered component is drawn as `numbers`.
 
 The types of the poll API, such as `PollResult`, come from the core package `@plone-collective/polls`, which both add-ons use.
 The core has no React UI.
+
+## Components side by side
+
+Each picture shows the same component in Volto and in Aurora. The Volto picture comes first, then the Aurora one, and the last picture puts the two side by side.
+Both frontends show the same poll data, so a poll is the same poll in either picture.
+
+### Poll block: Voting
+
+An open poll asks visitors for their vote.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-voting-volto.png
+:alt: The Poll component of Volto with an open poll: its options and the vote button
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-voting-aurora.png
+:alt: The Poll component of Aurora with an open poll: its options and the vote button
+```
+:::
+::::
+
+```{image} /_static/screens/poll-block-voting.png
+:alt: An open poll in Volto and in Aurora, side by side
+```
+
+### Poll block: Results
+
+A poll whose results show without its options.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-results-volto.png
+:alt: The Poll component of Volto, showing only the results of a poll
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-results-aurora.png
+:alt: The Poll component of Aurora, showing only the results of a poll
+```
+:::
+::::
+
+```{image} /_static/screens/poll-block-results.png
+:alt: The results-only poll in Volto and in Aurora, side by side
+```
+
+### Poll block: Closed
+
+A closed poll shows its final results and no options.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-closed-volto.png
+:alt: The Poll component of Volto with a closed poll, and its results
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-closed-aurora.png
+:alt: The Poll component of Aurora with a closed poll, and its results
+```
+:::
+::::
+
+```{image} /_static/screens/poll-block-closed.png
+:alt: A closed poll in Volto and in Aurora, side by side
+```
+
+### Poll block: Multiple choice
+
+A multiple choice poll shows checkboxes, and its legend says how many options to pick.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-multiple-choice-volto.png
+:alt: The Poll component of Volto with a multiple choice poll: checkboxes and the legend
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-block-multiple-choice-aurora.png
+:alt: The poll form of Aurora with a multiple choice poll: checkboxes and the legend
+```
+:::
+::::
+
+```{image} /_static/screens/poll-block-multiple-choice.png
+:alt: A multiple choice poll in Volto and in Aurora, side by side
+```
+
+### Poll view
+
+The page of a poll, with its title, description, options and vote button.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-voting-volto.png
+:alt: The page of an open poll in Volto, Favorite Ship, with its options and the vote button
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-voting-aurora.png
+:alt: The page of an open poll in Aurora, Favorite Ship, with its options and the vote button
+```
+:::
+::::
+
+```{image} /_static/screens/poll-voting.png
+:alt: The page of an open poll, Favorite Ship, in Volto and in Aurora, side by side
+```
