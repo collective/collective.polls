@@ -1,0 +1,9 @@
+packages:
+  # Volto, checked out in core/ by mrs-developer
+  - 'core/packages/*'
+  # The packages of this repository that the Volto app uses
+  - '../packages/polls'
+  - '../packages/volto-polls'
+  # Add-ons checked out in packages/ by mrs-developer, if any
+  - 'packages/*'
+  - 'packages/**/packages/*'
