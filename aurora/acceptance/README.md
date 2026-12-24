@@ -12,8 +12,8 @@ They live in `tests/` and are configured through
 
 - `tests/reset-fixture.ts` — `setup`/`teardown` helpers that call `RobotRemote`
   to reset the backend ZODB to the baseline of
-  `demo.testing.ACCEPTANCE_TESTING`: a Volto site with the
-  add-on installed.
+  `demo.testing.AURORA_ACCEPTANCE_TESTING`: an Aurora site with the
+  polls add-on and the example content of the `aurora` profile.
 - `tests/test.ts` — the extended `test`/`expect`. Provides an auto `resetBackend`
   fixture that tears down and sets up the backend around every test.
 - `tests/login.ts` — `login(page)`, authenticates via `@login` and sets the
@@ -23,10 +23,9 @@ They live in `tests/` and are configured through
   API (equivalent to `cy.createContent`).
 - `tests/accessibility.ts` — `expectNoAccessibilityViolations(page, ...)`, an
   axe-core based accessibility assertion.
-- `tests/*.test.ts` — the tests themselves. `tests/backend.test.ts` needs
-  `collective.imageeditor`: the layers of an image saved and edited again, and a
-  setting of the control panel reaching the editor. Background removal is not
-  tested: CI installs the backend without the optional `rembg` engine.
+- `tests/poll.test.ts` — the tests of the poll view and of the poll block:
+  voting in an open poll, the results of a closed one, and the accessibility
+  of both pages.
 
 ## Configuration
 
@@ -47,13 +46,16 @@ The first time, install the browser used by Playwright:
 make install-acceptance
 ```
 
-Then, each in its own terminal session, start the acceptance backend, the
-Aurora frontend on port 3100, and the tests in the Playwright UI:
+Then, each in its own terminal session, start the acceptance backend with the
+Aurora layer, the Aurora frontend on port 3100, and the tests in the Playwright UI:
 
 ```bash
 make acceptance-backend-start
 make acceptance-frontend-dev-start
 make acceptance-test
 ```
+
+`make acceptance-backend-start` starts the backend with the layer of this
+frontend, `demo.testing.AURORA_ACCEPTANCE_TESTING`.
 
 To run the tests headless instead, use `make ci-acceptance-test`.

@@ -40,7 +40,7 @@ export PLONE_VERSION := $(call setting,.components[] | select(.name == "backend"
 
 DOCKER_IMAGE=plone/server-dev:${PLONE_VERSION}
 
-# The Plone site of the demo project in `../backend`, with collective.imageeditor
+# The Plone site of the demo project in `../backend`, with its aurora profile
 PLONE_API_PATH ?= http://localhost:8080/Plone
 
 .PHONY: help
@@ -64,11 +64,11 @@ install: ## Installs the add-on in a development environment
 
 # The add-on imports the shared core from its build, which a fresh checkout
 # does not have.
-../packages/image-editor-core/dist: $(shell find ../packages/image-editor-core/src -type f)
-	pnpm --filter @plone-collective/image-editor-core build
+../packages/polls/dist: $(shell find ../packages/polls/src -type f)
+	pnpm --filter @plone-collective/polls build
 
 .PHONY: build-deps
-build-deps: ../packages/image-editor-core/dist ## Build dependencies
+build-deps: ../packages/polls/dist ## Build dependencies
 
 # Plone Aurora core overlay
 
@@ -94,11 +94,11 @@ remove-core: ## Remove the core/ checkout, and use the released packages again
 	pnpm install
 
 .PHONY: start
-start: ## Starts Plone Aurora on port 3100 against the backend's site, reloading the add-on on changes
+start: build-deps ## Starts Plone Aurora on port 3100 against the backend's site, reloading the add-on on changes
 	PLONE_API_PATH=$(PLONE_API_PATH) pnpm start
 
 .PHONY: build
-build: ## Build a production bundle for distribution of the project with the add-on
+build: build-deps ## Build a production bundle for distribution of the project with the add-on
 	pnpm build
 
 .PHONY: typecheck
@@ -143,18 +143,18 @@ backend-docker-start:	## Starts a Docker-based backend for development
 ## Storybook
 # The guides, the core's stories and the Aurora add-on's. The repository's
 # `make storybook-start` and `make storybook-build` add the Volto app's
-# Storybook to it. The stories use the core's source, so no `build-deps`.
+# Storybook to it. The core is read from its build, so `build-deps` comes first.
 STORYBOOK_BUILD_DIR ?= $(CURRENT_DIR)/.storybook-build
 # Options of `storybook dev`, such as `--ci --no-open`
 STORYBOOK_ARGS ?=
 
 .PHONY: storybook-start
-storybook-start: ## Start Storybook server on port 6106
+storybook-start: build-deps ## Start Storybook server on port 6106
 	@echo "$(GREEN)==> Start Storybook$(RESET)"
 	pnpm run storybook $(STORYBOOK_ARGS)
 
 .PHONY: storybook-build
-storybook-build: ## Build Storybook
+storybook-build: build-deps ## Build Storybook
 	@echo "$(GREEN)==> Build Storybook$(RESET)"
 	pnpm run storybook-build -o $(STORYBOOK_BUILD_DIR)
 
@@ -166,20 +166,20 @@ storybook-test: ## Test every story of the built Storybook (render, play functio
 
 ## Acceptance
 .PHONY: acceptance-frontend-dev-start
-acceptance-frontend-dev-start: ## Start acceptance frontend in development mode
+acceptance-frontend-dev-start: build-deps ## Start acceptance frontend in development mode
 	PLONE_API_PATH=http://127.0.0.1:55001/plone pnpm start
 
 .PHONY: acceptance-frontend-prod-start
-acceptance-frontend-prod-start: ## Start acceptance frontend in production mode
+acceptance-frontend-prod-start: build-deps ## Start acceptance frontend in production mode
 	pnpm build && PLONE_API_PATH=http://127.0.0.1:55001/plone pnpm start:prod
 
 .PHONY: acceptance-backend-start
-acceptance-backend-start: ## Start backend acceptance server
-	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
+acceptance-backend-start: ## Start backend acceptance server with the Aurora layer
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start-aurora
 
 .PHONY: ci-acceptance-backend-start
-ci-acceptance-backend-start: ## Start backend acceptance server in headless mode for CI
-	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start
+ci-acceptance-backend-start: ## Start backend acceptance server with the Aurora layer, headless for CI
+	$(MAKE) -C $(CURRENT_DIR)/../backend acceptance-backend-start-aurora
 
 ## Acceptance tests (Playwright)
 .PHONY: install-acceptance

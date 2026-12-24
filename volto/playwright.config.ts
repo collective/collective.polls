@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Acceptance tests run against a Plone acceptance backend (the
-// VOLTO_ROBOT_TESTING layer, with RobotRemote enabled) and a running Volto
+// VOLTO_ACCEPTANCE_TESTING layer, with RobotRemote enabled) and a running Volto
 // frontend with this add-on. They live next to this config, in `acceptance/`.
 export default defineConfig({
   testDir: 'acceptance/tests',

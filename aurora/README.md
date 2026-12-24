@@ -1,6 +1,6 @@
-# Plone Aurora app of plone-image-editor
+# Plone Aurora app of collective.polls
 
-This folder is a Plone Aurora app that installs the add-on [`@plone-collective/aurora-image-editor`](../packages/aurora-image-editor) from `../packages/aurora-image-editor`, and the editor it shares with the Volto add-on, [`@plone-collective/image-editor-core`](../packages/image-editor-core), from `../packages/image-editor-core`.
+This folder is a Plone Aurora app that installs the add-on [`@plone-collective/aurora-polls`](../packages/aurora-polls) from `../packages/aurora-polls`, and the core it shares with the Volto add-on, [`@plone-collective/polls`](../packages/polls), from `../packages/polls`.
 It's where the add-on is developed and tested.
 
 It's a standard React Router app: `app/`, `react-router.config.ts` and `vite.config.ts` come with `@plone/aurora`, from npm.
@@ -30,12 +30,12 @@ Install the app, and build the core.
 make install
 ```
 
-The app runs against the Plone site of the repository's backend, with `collective.imageeditor`.
-From the repository's root, install the backend, create the site, then start it.
+The app runs against the Plone site of the repository's backend, with the example content of the `aurora` profile.
+From the repository's root, install the backend, create the site for Aurora, then start it.
 
 ```shell
 make backend-install
-make backend-create-site
+FRONTEND=aurora make backend-create-site
 make backend-start
 ```
 
@@ -44,8 +44,6 @@ In a separate terminal session, start Plone Aurora on http://localhost:3100.
 ```shell
 make start
 ```
-
-To use a site without `collective.imageeditor` instead, start a Docker-based backend with `make backend-docker-start`: the editor then uses its defaults.
 
 Run `make help` to list the available commands.
 
@@ -88,11 +86,11 @@ make i18n       # Check that the add-on's translations have the same keys
 make test       # Unit tests of the add-on
 ```
 
-Plone Aurora has no message extraction: the translations of the add-on are in `../packages/aurora-image-editor/locales/<language>/common.json`.
+Plone Aurora has no message extraction: the translations of the add-on are in `../packages/aurora-polls/locales/<language>/common.json`.
 
 ## Storybook
 
-The app's Storybook has the guides, the stories of the core in `../packages/image-editor-core`, and those of the add-on:
+The app's Storybook has the guides and the stories of the add-on, in `../packages/aurora-polls`:
 
 ```shell
 make storybook-start    # Start Storybook on http://localhost:6106
