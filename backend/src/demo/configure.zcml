@@ -1,0 +1,6 @@
+<configure xmlns="http://namespaces.zope.org/zope">
+
+  <include file="dependencies.zcml" />
+  <include file="profiles.zcml" />
+
+</configure>

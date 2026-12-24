@@ -1,5 +1,5 @@
 from AccessControl.SecurityManagement import newSecurityManager
-from collective.polls.interfaces import IBrowserLayer
+from demo.interfaces import IBrowserLayer
 from Products.CMFPlone.factory import _DEFAULT_PROFILE
 from Products.CMFPlone.factory import addPloneSite
 from Products.GenericSetup.tool import SetupTool
@@ -28,6 +28,8 @@ def asbool(s):
 
 DELETE_EXISTING = asbool(os.getenv("DELETE_EXISTING"))
 EXAMPLE_CONTENT = asbool(os.getenv("EXAMPLE_CONTENT", "1"))
+FRONTEND = os.getenv("FRONTEND", "volto")
+assert FRONTEND in ("volto", "aurora"), FRONTEND
 
 app = makerequest(globals()["app"])
 
@@ -63,10 +65,11 @@ if site_id not in app.objectIds():
     transaction.commit()
 
     portal_setup: SetupTool = site.portal_setup
-    portal_setup.runAllImportStepsFromProfile("profile-collective.polls:default")
+    portal_setup.runAllImportStepsFromProfile("profile-demo:default")
     transaction.commit()
 
     if EXAMPLE_CONTENT:
-        portal_setup.runAllImportStepsFromProfile("profile-collective.polls:initial")
+        # The example content of the frontend the site serves: volto or aurora
+        portal_setup.runAllImportStepsFromProfile(f"profile-demo:{FRONTEND}")
         transaction.commit()
     app._p_jar.sync()

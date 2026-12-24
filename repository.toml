@@ -1,34 +1,97 @@
+spec_version = "2"
+
 [repository]
 name = "collective.polls"
 changelog = "CHANGELOG.md"
 version = "version.txt"
 version_format = "semver"
 container_images_prefix = "ghcr.io/collective/collective.polls"
+description = "Online polls for Plone and Volto, with an Aurora frontend, for anonymous and logged-in users."
+documentation_url = "https://collective.github.io/collective.polls/"
+keywords = ["plone", "volto", "volto-addon", "aurora", "aurora-addon", "polls"]
 compose = ["docker-compose.yml"]
 
 [repository.towncrier]
+# The heading of the repository itself in CHANGELOG.md
 section = "Project"
 settings = "towncrier.toml"
 
-[backend.package]
-name = "collective.polls"
+# The apps that develop the packages and build the images
+[[app]]
+name = "backend"
+type = "python-plone"
 path = "backend"
+changelog_package = "collective.polls"
+
+[[app]]
+name = "volto"
+type = "node-volto"
+path = "volto"
+changelog_package = "@plone-collective/volto-polls"
+
+[[app]]
+name = "aurora"
+type = "node-aurora"
+path = "aurora"
+changelog_package = "@plone-collective/aurora-polls"
+
+# The packages, each in packages/, and the apps that install them
+[[package]]
+type = "python-plone"
+name = "collective.polls"
+path = "packages/collective-polls"
 code_path = "src/collective/polls"
-changelog = "backend/CHANGELOG.md"
-towncrier_settings = "backend/pyproject.toml"
-base_package = "Products.CMFPlone"
-publish = true
+changelog = "packages/collective-polls/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "collective.polls"
+towncrier.settings = "packages/collective-polls/pyproject.toml"
+apps = ["backend"]
 
-[frontend.package]
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node-volto"
 name = "@plone-collective/volto-polls"
-path = "frontend/packages/volto-polls"
+path = "packages/volto-polls"
 code_path = "src"
-changelog = "frontend/packages/volto-polls/CHANGELOG.md"
-towncrier_settings = "frontend/packages/volto-polls/towncrier.toml"
-base_package = "@plone/volto"
-publish = true
+changelog = "packages/volto-polls/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone-collective/volto-polls"
+towncrier.settings = "packages/volto-polls/towncrier.toml"
+apps = ["volto"]
 
-[cookieplone]
-template = "monorepo_addon"
-template_version = "99c2201962371b182499a0d71f45ed878da0c33d"
-generated_date = "2026-10-05 01:43:37"
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node-aurora"
+name = "@plone-collective/aurora-polls"
+path = "packages/aurora-polls"
+code_path = "."
+changelog = "packages/aurora-polls/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone-collective/aurora-polls"
+towncrier.settings = "packages/aurora-polls/towncrier.toml"
+apps = ["aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"
+
+[[package]]
+type = "node"
+name = "@plone-collective/polls"
+path = "packages/polls"
+code_path = "src"
+changelog = "packages/polls/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone-collective/polls"
+towncrier.settings = "packages/polls/towncrier.toml"
+apps = ["volto", "aurora"]
+
+[package.publishing]
+# Use trusted publishing for this package
+mode = "trusted"

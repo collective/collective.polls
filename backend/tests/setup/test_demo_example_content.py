@@ -1,4 +1,4 @@
-"""The ``initial`` profile imports the example content."""
+"""The ``volto`` and ``aurora`` profiles import the example content."""
 
 from plone import api
 from plone.exportimport.importers.base import BaseImporter
@@ -14,7 +14,7 @@ class TestSetupInitial:
         # content into the layer, and from there into every later test.
         monkeypatch.setattr(BaseImporter, "intermediate_commits", False)
         with api.env.adopt_roles(["Manager"]):
-            setup_tool.runAllImportStepsFromProfile("profile-collective.polls:initial")
+            setup_tool.runAllImportStepsFromProfile("profile-demo:volto")
 
     @pytest.mark.parametrize(
         "path,portal_type",
