@@ -57,6 +57,60 @@ CAPTURES = [
         "aurora-add-on-aurora-add-on-polloptionswidget--default",
         id="poll-options-widget",
     ),
+    pytest.param(
+        "poll-results-bar",
+        "polls-results-pollresults--bar-open",
+        "aurora-add-on-aurora-add-on-pollresults--bars",
+        id="poll-results-bar",
+    ),
+    pytest.param(
+        "poll-results-pie",
+        "polls-results-pollresults--pie-open",
+        "aurora-add-on-aurora-add-on-pollresults--pie",
+        id="poll-results-pie",
+    ),
+    pytest.param(
+        "poll-results-numbers",
+        "polls-results-pollresults--numbers-open",
+        "aurora-add-on-aurora-add-on-pollresults--numbers",
+        id="poll-results-numbers",
+    ),
+    pytest.param(
+        "results-bar",
+        "polls-results-resultsbar--several-options",
+        "aurora-add-on-aurora-add-on-resultsbar--default",
+        id="results-bar",
+    ),
+    pytest.param(
+        "results-pie",
+        "polls-results-resultspie--several-options",
+        "aurora-add-on-aurora-add-on-resultspie--default",
+        id="results-pie",
+    ),
+    pytest.param(
+        "results-numbers",
+        "polls-results-resultsnumbers--several-options",
+        "aurora-add-on-aurora-add-on-resultsnumbers--default",
+        id="results-numbers",
+    ),
+    pytest.param(
+        "total-votes",
+        "polls-results-totalvotes--many-votes",
+        "aurora-add-on-aurora-add-on-totalvotes--default",
+        id="total-votes",
+    ),
+    pytest.param(
+        "poll-status",
+        "polls-pollstatus--thanks",
+        "aurora-add-on-aurora-add-on-pollstatus--thanks",
+        id="poll-status",
+    ),
+    pytest.param(
+        "poll-deadline",
+        "polls-polldeadline--closes-on",
+        "aurora-add-on-aurora-add-on-polldeadline--default",
+        id="poll-deadline",
+    ),
 ]
 
 

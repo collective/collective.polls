@@ -18,11 +18,11 @@ See {doc}`/how-to-guides/customize-the-frontend` to replace them.
 | Name | Volto | Aurora |
 | --- | --- | --- |
 | `Poll` | Registered, replaceable | Registered, replaceable |
-| `PollResultsGraph` | Registered for `bar`, `pie`, and `numbers` | Not registered: the chart is chosen inside the add-on |
+| `PollResultsGraph` | Registered for `bar`, `pie`, and `numbers` | Registered for `bar`, `pie`, and `numbers` |
 | Poll view | The default view of `collective.polls.poll` | The default view of `collective.polls.poll` |
 | Poll block, `poll` | Registered | Registered |
 | `poll_options` widget | Registered | Registered |
-| Content icon | Set in `contentIcons` | Not set |
+| Content icon | Set in `contentIcons` | Set in `contentIcons` |
 
 ## `Poll`
 
@@ -43,8 +43,7 @@ The properties are the same in both add-ons.
 
 ## `PollResultsGraph`
 
-Volto only.
-The Volto add-on registers one component per graph type, with the graph type as its dependency.
+The Volto and Aurora add-ons register one component per graph type, with the graph type as its dependency.
 
 | Property | Type | Description |
 |---|---|---|
@@ -180,4 +179,220 @@ The page of a poll, with its title, description, options and vote button.
 
 ```{image} /_static/screens/poll-voting.png
 :alt: The page of an open poll, Favorite Ship, in Volto and in Aurora, side by side
+```
+
+### `PollResults`: Bars
+
+The results of a poll whose graph is `bar`, under the heading of the results.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-results-bar-volto.png
+:alt: The results of a poll drawn as bars in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-results-bar-aurora.png
+:alt: The results of a poll drawn as bars in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/poll-results-bar.png
+:alt: The results of a poll drawn as bars, in Volto and in Aurora, side by side
+```
+
+### `PollResults`: Pie
+
+The results of a poll whose graph is `pie`.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-results-pie-volto.png
+:alt: The results of a poll drawn as a pie in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-results-pie-aurora.png
+:alt: The results of a poll drawn as a pie in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/poll-results-pie.png
+:alt: The results of a poll drawn as a pie, in Volto and in Aurora, side by side
+```
+
+### `PollResults`: Numbers
+
+The results of a poll whose graph is `numbers`, as a table of votes and percentages.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-results-numbers-volto.png
+:alt: The results of a poll as numbers in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-results-numbers-aurora.png
+:alt: The results of a poll as numbers in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/poll-results-numbers.png
+:alt: The results of a poll as numbers, in Volto and in Aurora, side by side
+```
+
+### `ResultsBar`
+
+The bars of one set of results, each with its value, and the same numbers for assistive technology.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/results-bar-volto.png
+:alt: The bar graph of several options in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/results-bar-aurora.png
+:alt: The bar graph of several options in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/results-bar.png
+:alt: The bar graph of several options, in Volto and in Aurora, side by side
+```
+
+### `ResultsPie`
+
+One slice per option with votes, the same set of results.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/results-pie-volto.png
+:alt: The pie graph of several options in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/results-pie-aurora.png
+:alt: The pie graph of several options in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/results-pie.png
+:alt: The pie graph of several options, in Volto and in Aurora, side by side
+```
+
+### `ResultsNumbers`
+
+The votes and the percentage of each option, as a table.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/results-numbers-volto.png
+:alt: The numbers of several options in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/results-numbers-aurora.png
+:alt: The numbers of several options in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/results-numbers.png
+:alt: The numbers of several options, in Volto and in Aurora, side by side
+```
+
+### `TotalVotes`
+
+The number of votes a poll has received, shown next to the results.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/total-votes-volto.png
+:alt: The total of votes of a poll with many votes in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/total-votes-aurora.png
+:alt: The total of votes of a poll with many votes in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/total-votes.png
+:alt: The total of votes of a poll with many votes, in Volto and in Aurora, side by side
+```
+
+### `PollStatus`
+
+The message a visitor sees after voting.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-status-volto.png
+:alt: The thanks message after a vote in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-status-aurora.png
+:alt: The thanks message after a vote in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/poll-status.png
+:alt: The thanks message after a vote, in Volto and in Aurora, side by side
+```
+
+### `PollDeadline`
+
+The date on which a poll closes.
+
+::::{grid} 2
+:gutter: 3
+
+:::{grid-item}
+```{image} /_static/screens/poll-deadline-volto.png
+:alt: The closing date of a poll in Volto
+```
+:::
+
+:::{grid-item}
+```{image} /_static/screens/poll-deadline-aurora.png
+:alt: The closing date of a poll in Aurora
+```
+:::
+::::
+
+```{image} /_static/screens/poll-deadline.png
+:alt: The closing date of a poll, in Volto and in Aurora, side by side
 ```

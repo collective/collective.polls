@@ -139,8 +139,11 @@ screenshots-install:  ## Install the browser for screenshots, after make docs-in
 
 .PHONY: screenshots
 screenshots:  ## Capture every screenshot of both frontends, then compose the side-by-side comparisons
-	@"$(BIN)/pytest" screenshots/ -q
+	@# The side-by-side pictures are written by compose, so the check that every
+	@# referenced picture exists runs after it, not before.
+	@"$(BIN)/pytest" screenshots/ -q -k "not test_every_reference_has_a_screenshot"
 	@"$(BIN)/python" -m screenshots.compose
+	@"$(BIN)/pytest" screenshots/test_references.py -q
 # /screenshots
 
 .PHONY: favicon

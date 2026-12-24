@@ -2,6 +2,7 @@ import type { ConfigType } from '@plone/registry';
 import installBlocks from './config/blocks';
 import installComponents from './config/components';
 import installRoutes from './config/routes';
+import installSettings from './config/settings';
 import installViews from './config/views';
 import installWidgets from './config/widgets';
 
@@ -27,6 +28,7 @@ export default function install(config: ConfigType) {
   installViews(config);
   installWidgets(config);
   installRoutes(config);
+  installSettings(config);
 
   return config;
 }

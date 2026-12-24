@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import config from '@plone/registry';
 import PollResults from './PollResults';
+import { GRAPH_COMPONENT } from '../../constants';
 import ResultsPie, { slicePath } from '../ResultsPie/ResultsPie';
 import ResultsBar from '../ResultsBar/ResultsBar';
 import ResultsNumbers from '../ResultsNumbers/ResultsNumbers';
@@ -32,6 +34,17 @@ describe('PollResults', () => {
   it('falls back to the numbers for an unknown graph', () => {
     render(<PollResults results={results} graph="unknown" />);
     expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
+  it('draws a graph the registry gives for its type, in place of the built-in one', () => {
+    // Kept last: the registration lasts for the rest of the file's run.
+    config.registerComponent({
+      name: GRAPH_COMPONENT,
+      dependencies: ['bar'],
+      component: () => <p>Replaced chart</p>,
+    });
+    render(<PollResults results={results} graph="bar" />);
+    expect(screen.getByText('Replaced chart')).toBeInTheDocument();
   });
 });
 

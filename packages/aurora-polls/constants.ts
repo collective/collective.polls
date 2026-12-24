@@ -15,6 +15,12 @@ export const OPTIONS_WIDGET = 'poll_options';
 /** The name the poll component is registered under, as in Volto. */
 export const POLL_COMPONENT = 'Poll';
 
+/**
+ * The name the graph of a poll's results is registered under, with the graph
+ * type as dependency, as in Volto.
+ */
+export const GRAPH_COMPONENT = 'PollResultsGraph';
+
 /** The resource routes the browser calls: the state of a poll, its vote and the newest poll. */
 export const POLL_ROUTE = '@poll';
 export const VOTE_ROUTE = '@vote';
