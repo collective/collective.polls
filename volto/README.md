@@ -149,27 +149,35 @@ make storybook-build
 make storybook-start
 ```
 
-### Run Cypress tests
+### Run the acceptance tests
+
+The acceptance tests use [Playwright](https://playwright.dev/), in `acceptance/tests`. Install the browser the first time.
+
+```shell
+make install-acceptance
+```
 
 Run each of these steps in separate terminal sessions.
 
-In the first session, start the frontend in development mode.
-
-```shell
-make acceptance-frontend-dev-start
-```
-
-In the second session, start the backend acceptance server.
+In the first session, start the backend acceptance server, with the Volto layer.
 
 ```shell
 make acceptance-backend-start
 ```
 
-In the third session, start the Cypress interactive test runner.
+In the second session, start the frontend in development mode.
+
+```shell
+make acceptance-frontend-dev-start
+```
+
+In the third session, start the Playwright interactive test runner.
 
 ```shell
 make acceptance-test
 ```
+
+To run the tests headless instead, use `make ci-acceptance-test`.
 
 ## License
 
