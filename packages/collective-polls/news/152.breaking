@@ -1,0 +1,1 @@
+The `initial` profile is removed. Its example content now lives in the demo project of the backend, which installs it with the `volto` and `aurora` profiles. Plone 6.1 is no longer supported. @ericof
