@@ -19,12 +19,15 @@ The poll moves through its own workflow: it collects votes only while open, and 
 :alt: A page with three Poll blocks in a grid: a multiple choice poll, a single choice poll, and a closed poll showing its results as a pie chart
 ```
 
-## Two add-ons, installed together
+## One backend add-on, and a frontend add-on
+
+A site needs the backend add-on, and the frontend add-on of its frontend: Volto or Plone Aurora.
 
 | Package | Is | Gives you |
 |---|---|---|
 | `collective.polls` | A Plone backend add-on | The Poll content type and its workflow, vote storage, the `@poll` and `@vote` REST services, and an upgrade step from version 2.x. |
 | `@plone-collective/volto-polls` | A Volto frontend add-on | The poll view, the Poll block, and the widget that edits a poll's options. |
+| `@plone-collective/aurora-polls` | A Plone Aurora frontend add-on | The same features as the Volto add-on: see {doc}`how-to-guides/install/frontend`. |
 
 `````{grid} 1 1 2 2
 :gutter: 3
@@ -64,7 +67,7 @@ Why the add-on works the way it does.
 |---|---|
 | Plone | 6.2 |
 | Python | {SUPPORTED_PYTHON_VERSIONS} |
-| Frontend | Volto 19 |
+| Frontend | Volto 19, or Plone Aurora 1.0.0-alpha.39 or later |
 
 ```{toctree}
 :maxdepth: 2

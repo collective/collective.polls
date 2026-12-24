@@ -3,7 +3,8 @@
 A content type, workflow, and Volto block for conducting online polls in Plone, for anonymous and logged-in users.
 
 This is the Plone backend add-on.
-Its Volto frontend is [`@plone-collective/volto-polls`](https://www.npmjs.com/package/@plone-collective/volto-polls), and a site needs both.
+Its frontends are [`@plone-collective/volto-polls`](../volto-polls/README.md) for Volto and [`@plone-collective/aurora-polls`](../aurora-polls/README.md) for Plone Aurora.
+A site needs this backend add-on and one of the frontend add-ons.
 
 ## Features
 
@@ -16,75 +17,74 @@ Its Volto frontend is [`@plone-collective/volto-polls`](https://www.npmjs.com/pa
 - **An upgrade from 2.x.** The upgrade step moves the stored votes to the new storage and removes the voting portlets.
 - **Translations** in Catalan, Czech, German, Spanish, Finnish, French, Italian, Dutch, Brazilian Portuguese, and Traditional Chinese.
 
-## Documentation
+## Requirements
 
-Read the documentation at [collective.github.io/collective.polls](https://collective.github.io/collective.polls/).
+- Plone 6.2.
+- Python 3.10 to 3.14.
 
-## Installation
+## Install
 
-Add `collective.polls` to your project's dependencies.
+Add the package to your project's dependencies, with uv.
 
 ```shell
 uv add collective.polls
 ```
 
-Then install it in your Plone site from the **Add-ons** control panel.
+Or with pip, in the environment of your Plone instance.
 
-### Upgrading from 2.x
+```shell
+pip install collective.polls
+```
 
-Version 3 requires Plone 6.2.
-After upgrading the package, run the upgrade steps from the **Add-ons** control panel.
+Then load its ZCML in your package, and apply its profile.
+
+- In a site that already exists, open **Site Setup**, then **Add-ons**, and install **collective.polls**.
+- In a new site, make your package's default profile depend on `profile-collective.polls:default`, so that the site comes with polls.
+
+Restart the instance after changing the ZCML.
+
+### Profiles
+
+| Profile | Use |
+| --- | --- |
+| `profile-collective.polls:default` | Installs the content type, workflow, permissions, catalog indexes, and the REST services. |
+| `profile-collective.polls:uninstall` | Removes the browser layer, which removes the REST services. Polls and their votes stay in place. |
+
+### Content type
+
+The Poll content type is `collective.polls.poll`.
+Add it inside a folder, from the **Add** menu.
+
+## Upgrading from 2.x
+
+Version 3 requires Plone 6.2 and a Volto or Aurora frontend.
+Back up your database, then update the package, restart the instance, and open **Site Setup**, then **Add-ons**.
+**collective.polls** is listed under **Updates available**: choose **Update**.
+
+The [upgrade guide](https://collective.github.io/collective.polls/how-to-guides/install/upgrade.html) explains the changes, and how to replace the voting portlets with Poll blocks.
+
+## Documentation
+
+Read the documentation at [collective.github.io/collective.polls](https://collective.github.io/collective.polls/).
+
+## Develop
+
+The Python sources are in `src/collective/polls`.
+The development site with example content is the `backend` folder of this repository.
+From the root of the repository, run the following commands.
+
+```shell
+make backend-install
+make backend-create-site
+make backend-start
+make backend-test
+make lint
+```
 
 ## Contribute
 
 - [Issue tracker](https://github.com/collective/collective.polls/issues)
 - [Source code](https://github.com/collective/collective.polls/)
-
-### Prerequisites ✅
-
--   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
--   [uv](https://6.docs.plone.org/install/create-project-cookieplone.html#uv)
--   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
--   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
--   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
-
-### Installation 🔧
-
-1.  Clone this repository.
-
-    ```shell
-    git clone git@github.com:collective/collective.polls.git
-    cd collective.polls/backend
-    ```
-
-2.  Install this code base.
-
-    ```shell
-    make install
-    ```
-
-3.  Create a Plone site with example content, then start it at http://localhost:8080/.
-
-    ```shell
-    make create-site
-    make start
-    ```
-
-### Tests
-
-Run the test suite, with or without a coverage report.
-
-```shell
-make test
-make test-coverage
-```
-
-Check the code, and its type annotations.
-
-```shell
-make lint
-make typecheck
-```
 
 ## License
 

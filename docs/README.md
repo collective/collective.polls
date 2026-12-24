@@ -3,7 +3,7 @@
 The sources of the [collective.polls documentation](https://collective.github.io/collective.polls/).
 
 It is built with Sphinx and the [Plone Sphinx Theme](https://github.com/plone/plone-sphinx-theme), and organized following [Diátaxis](https://diataxis.fr/).
-The `collective.polls` backend package is installed into the documentation environment, from `../backend/`, so the documentation shows the version of the code beside it.
+The `collective.polls` backend package is installed into the documentation environment, from `../packages/collective-polls/`, so the documentation shows the version of the code beside it.
 
 ## Prerequisites
 

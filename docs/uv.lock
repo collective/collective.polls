@@ -312,7 +312,7 @@ wheels = [
 
 [[package]]
 name = "collective-polls"
-source = { editable = "../backend" }
+source = { editable = "../packages/collective-polls" }
 dependencies = [
     { name = "btrees" },
     { name = "plone-api" },
@@ -380,7 +380,7 @@ screenshots = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "collective-polls", editable = "../backend" }]
+requires-dist = [{ name = "collective-polls", editable = "../packages/collective-polls" }]
 
 [package.metadata.requires-dev]
 dev = [

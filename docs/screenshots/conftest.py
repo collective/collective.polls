@@ -6,7 +6,7 @@ repository root::
 
     make backend-create-site   # once
     make backend-start
-    make frontend-start
+    make volto-start
 
 The scripts only read: none of them votes, edits, or saves, so running them
 leaves the site as it was.
@@ -79,7 +79,7 @@ def development_site() -> None:
     if missing:
         pytest.skip(
             f"Nothing answers at {', '.join(missing)}. Start the development "
-            f"site with `make backend-start` and `make frontend-start`."
+            f"site with `make backend-start` and `make volto-start`."
         )
 
 

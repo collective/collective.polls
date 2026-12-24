@@ -2,6 +2,7 @@
 `plone.restapi`
 `plone.volto`
 accessor
+addons
 APIs
 [Aa]sync
 [Bb]ackend

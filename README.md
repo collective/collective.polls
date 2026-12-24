@@ -17,6 +17,7 @@
 </div>
 
 A content type, workflow, and Volto block for conducting online polls in Plone, for anonymous and logged-in users.
+The same features are available in two frontends: Volto and Plone Aurora.
 
 📖 **[Read the documentation](https://collective.github.io/collective.polls/)**
 
@@ -25,8 +26,8 @@ A content type, workflow, and Volto block for conducting online polls in Plone, 
 - **Polls as content.** A Poll asks one question with two or more options, and can hold the images it shows.
 - **Single or multiple choice.** Editors set how many options a voter can pick, the legend shown above the options, and whether the options appear in a random order.
 - **Anonymous or members only.** An open poll accepts votes from anonymous visitors when it allows them, and when visitors can see its parent folder: publish the folder before opening the poll. A cookie keeps an anonymous visitor from voting twice.
-- **Results the editors choose.** Voters can see partial results after voting, and the results show as bars, a pie, or plain numbers. In a multiple choice poll, each percentage is the share of voters who picked the option, and a pie shows as bars.
-- **A Volto block.** The Poll block shows the latest open poll of the site section, the latest closed one when none is open, or a poll the editor picks. It also works inside a Grid.
+- **Results the editors choose.** Voters can see partial results after voting, and the results show as bars, a pie, or plain numbers. In a multiple choice poll, each percentage is the share of voters who picked the option, so a pie shows as bars.
+- **A poll block.** The Poll block shows the latest open poll of the site section, the latest closed one when none is open, or a poll the editor picks.
 - **A REST API.** `GET @poll` answers the state of a poll for the current user, and `POST @vote` records a vote.
 - **Export and import.** With `plone.exportimport`, a closed poll's votes go out with its content and come back on import. The REST API never reads or writes them.
 - **An upgrade from 2.x.** The upgrade step moves the stored votes to the new storage, and removes the voting portlets, which the Poll block replaces.
@@ -42,24 +43,33 @@ Polls have their own workflow, with the states *Private*, *Pending review*, *Ope
 - Reviewers, managers, and site administrators close an *Open* poll, or send it back to *Private*. Sending it back removes all of its votes.
 - A *Closed* poll shows its final results. Nobody can change it or vote in it, and it can be opened again.
 
-## Documentation 📚
+## Packages 📦
 
-The documentation lives at [collective.github.io/collective.polls](https://collective.github.io/collective.polls/), and its sources in [`docs/`](./docs/).
+The repository publishes four packages.
+A site needs the backend package, and one frontend package.
 
-To build it locally, run the following commands.
+| Package | Registry | Is |
+| --- | --- | --- |
+| [`collective.polls`](./packages/collective-polls/README.md) | PyPI | The Plone backend add-on. |
+| [`@plone-collective/volto-polls`](./packages/volto-polls/README.md) | npm | The Volto frontend add-on. |
+| [`@plone-collective/aurora-polls`](./packages/aurora-polls/README.md) | npm | The Plone Aurora frontend add-on. |
+| [`@plone-collective/polls`](./packages/polls/README.md) | npm | The framework-independent core that both frontend add-ons share. It has no React UI. |
 
-```shell
-make docs-install
-make docs-build
-```
+## Apps 🧪
+
+The apps run the packages in a development site, with example content.
+
+| App | Folder | Is | Port |
+| --- | --- | --- | --- |
+| Backend | [`backend/`](./backend/) | A Plone 6.2.4 site, with the `demo` package that holds the example content of both frontends. | 8080 |
+| Volto | [`volto/`](./volto/) | A Volto app that runs `volto-polls`. | 3000 |
+| Aurora | [`aurora/`](./aurora/) | A Plone Aurora app that runs `aurora-polls`. | 3100 |
 
 ## Install in your project 🔧
 
-The add-on comes in two packages, and a site needs both.
-
 ### Backend
 
-Add `collective.polls` to your project's dependencies, then install it in your Plone site from the **Add-ons** control panel.
+Add `collective.polls` to your project's dependencies, and install it in your Plone site from the **Add-ons** control panel.
 
 ```shell
 uv add collective.polls
@@ -67,17 +77,19 @@ uv add collective.polls
 
 ### Frontend
 
-Add `@plone-collective/volto-polls` to your Volto project. It needs Volto 19.6.0 or later: that release adds the `@blocks-schema` endpoint, which reads the block documentation shipped with the poll block. On an older Volto that documentation is simply ignored.
+For Volto, add `@plone-collective/volto-polls`, then list it in the `addons` of your `volto.config.js`.
 
 ```shell
 pnpm add @plone-collective/volto-polls
 ```
 
-Then list it in the `addons` of your `volto.config.js`.
+For Plone Aurora, add `@plone-collective/aurora-polls`, then register it in your `registry.config.ts`.
 
-```javascript
-const addons = ['@plone-collective/volto-polls'];
+```shell
+pnpm add @plone-collective/aurora-polls
 ```
+
+The [installation guides](https://collective.github.io/collective.polls/how-to-guides/install/index.html) show each step.
 
 ## Quick Start 🏁
 
@@ -86,7 +98,7 @@ const addons = ['@plone-collective/volto-polls'];
 -   An [operating system](https://6.docs.plone.org/install/create-project-cookieplone.html#prerequisites-for-installation) that runs all the requirements mentioned.
 -   [uv](https://6.docs.plone.org/install/create-project-cookieplone.html#uv)
 -   [nvm](https://6.docs.plone.org/install/create-project-cookieplone.html#nvm)
--   [Node.js and pnpm](https://6.docs.plone.org/install/create-project.html#node-js) 24
+-   [Node.js](https://nodejs.org/en/download) 24, and [pnpm](https://pnpm.io/installation)
 -   [Make](https://6.docs.plone.org/install/create-project-cookieplone.html#make)
 -   [Git](https://6.docs.plone.org/install/create-project-cookieplone.html#git)
 -   [Docker](https://docs.docker.com/get-started/get-docker/) (optional)
@@ -100,19 +112,38 @@ const addons = ['@plone-collective/volto-polls'];
     cd collective.polls
     ```
 
-2.  Install this code base.
+2.  Install the backend and both frontends.
 
     ```shell
     make install
     ```
 
-### Fire Up the Servers 🔥
+    `make install` also creates a Plone site with the Volto example content.
 
-1.  Create a new Plone site on your first run.
-    It comes with example content, including polls.
+### Start the Volto site 🔥
+
+1.  Start the backend at http://localhost:8080/.
 
     ```shell
-    make backend-create-site
+    make backend-start
+    ```
+
+2.  In a new shell session, start the Volto frontend at http://localhost:3000/.
+
+    ```shell
+    make volto-start
+    ```
+
+Log in as `admin`, with the password `admin`.
+
+### Start the Aurora site 🌅
+
+The Aurora site has its own example content, so it replaces the Volto site in the same backend.
+
+1.  Create the Aurora site. `DELETE_EXISTING=1` replaces the site that `make install` created: without it, the command leaves an existing site as it is.
+
+    ```shell
+    FRONTEND=aurora DELETE_EXISTING=1 make backend-create-site
     ```
 
 2.  Start the backend at http://localhost:8080/.
@@ -121,23 +152,26 @@ const addons = ['@plone-collective/volto-polls'];
     make backend-start
     ```
 
-3.  In a new shell session, start the frontend at http://localhost:3000/.
+3.  In a new shell session, start the Aurora frontend at http://localhost:3100/.
 
     ```shell
-    make frontend-start
+    make aurora-start
     ```
+
+To go back to the Volto site, run `DELETE_EXISTING=1 make backend-create-site` again, and start the Volto frontend.
 
 ### Local Stack Deployment 📦
 
 Deploy a local Docker Compose environment that includes the following.
 
-- Docker images for the backend and the frontend 🖼️
+- Docker images for the backend and the frontends 🖼️
 - A stack with a Traefik router and a PostgreSQL database 🗃️
-- Accessible at [http://collective.polls.localhost](http://collective.polls.localhost) 🌐
+- Accessible at [http://collective.polls.localhost](http://collective.polls.localhost) for Volto, and at `aurora.collective.polls.localhost` for Aurora 🌐
 
 Run the following commands in a shell session.
 
 ```shell
+make stack-build
 make stack-create-site
 make stack-start
 ```
@@ -146,15 +180,37 @@ make stack-start
 
 This monorepo consists of the following sections.
 
-- **backend**: The `collective.polls` Plone add-on, installed with uv instead of buildout.
-- **frontend**: The `@plone-collective/volto-polls` Volto add-on.
+- **backend**: The Plone 6.2.4 development site, and the `demo` package that holds its example content.
+- **packages**: The four published packages listed above.
+- **volto** and **aurora**: The frontend apps that run the frontend add-ons.
 - **docs**: The documentation, built with Sphinx and the Plone Sphinx Theme.
 
 ### Why this structure? 🤔
 
-- Everything needed to run a site with the add-on is in the repository.
-- Each section has its own GitHub workflows, which run only when it changes (see `.github/workflows`).
-- It makes building a Docker image for each section simple.
+- Everything needed to run a site with the add-ons is in the repository.
+- The backend and each frontend have their own GitHub workflows, which run only when their folder changes (see `.github/workflows`).
+- It makes building a Docker image for each app simple.
+
+## Testing 🧪
+
+Run the tests of the backend and both frontends.
+
+```shell
+make test
+```
+
+Or run one part at a time: `make backend-test`, `make volto-test`, or `make aurora-test`.
+
+The acceptance tests run with [Playwright](https://playwright.dev/) against an acceptance backend.
+Start the acceptance backend, then the frontend of the app under test, in two shell sessions, and run its tests in the interactive UI.
+
+```shell
+make acceptance-backend-start
+make acceptance-volto-dev-start
+make acceptance-volto-test
+```
+
+For Aurora, use `make acceptance-backend-start-aurora`, `make acceptance-aurora-dev-start`, and `make acceptance-aurora-test`.
 
 ## Code quality assurance 🧐
 
@@ -164,67 +220,30 @@ To check your code against quality standards, run the following shell command.
 make check
 ```
 
-### Format the codebase
+`make check` runs `make format` and `make lint`.
+`make format` rewrites the code to match the standards, and `make lint` checks it without changing it.
 
-To format and rewrite the code base, ensuring it adheres to quality standards, run the following shell command.
+## Documentation 📚
 
-```shell
-make format
-```
+The documentation lives at [collective.github.io/collective.polls](https://collective.github.io/collective.polls/), and its sources in [`docs/`](./docs/).
 
-| Section | Tool | Description | Configuration |
-| --- | --- | --- | --- |
-| backend | Ruff | Python code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
-| backend | `zpretty` | XML and ZCML formatting  | -- |
-| frontend | ESLint | Fixes most common frontend issues | [`frontend/.eslintrc.js`](./frontend/.eslintrc.js) |
-| frontend | prettier | Format JS and Typescript code  | [`frontend/.prettierrc`](./frontend/.prettierrc) |
-| frontend | Stylelint | Format Styles (css, less, sass)  | [`frontend/.stylelintrc`](./frontend/.stylelintrc) |
-
-Formatters can also be run within the `backend` or `frontend` folders.
-
-### Linting the codebase
-
-To check the code base without changing it, run the following shell command.
+To build it locally, run the following commands.
 
 ```shell
-make lint
+make docs-install
+make docs-build
 ```
 
-| Section | Tool | Description | Configuration |
-| --- | --- | --- | --- |
-| backend | Ruff | Checks code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
-| backend | Pyroma | Checks Python package metadata  | -- |
-| backend | check-python-versions | Checks Python version information  | -- |
-| backend | `zpretty` | Checks XML and ZCML formatting  | -- |
-| frontend | ESLint | Checks JS / Typescript lint | [`frontend/.eslintrc.js`](./frontend/.eslintrc.js) |
-| frontend | prettier | Check JS / Typescript formatting  | [`frontend/.prettierrc`](./frontend/.prettierrc) |
-| frontend | Stylelint | Check Styles (css, less, sass) formatting  | [`frontend/.stylelintrc`](./frontend/.stylelintrc) |
-
-Linters can be run individually within the `backend` or `frontend` folders.
-
-### Acceptance tests
-
-The acceptance tests in `frontend/acceptance` run with [Playwright](https://playwright.dev/) against the acceptance backend and a running Volto frontend. Install the browser once, then run the tests in the interactive UI, or headless as CI does.
-
-```shell
-make -C frontend install-acceptance
-make acceptance-test
-```
+`make docs-build` treats warnings as errors, as CI does.
+`make docs-livehtml` rebuilds the pages as you edit them.
 
 ## Internationalization 🌐
 
-Generate the translation files for Plone and Volto with the following command.
+Update the translation files of the backend and the frontends with the following command.
 
 ```shell
 make i18n
 ```
-
-## Packages 📦
-
-| Package | Description |
-| --- | --- |
-| [`collective.polls`](./backend/) | The Plone backend add-on. |
-| [`@plone-collective/volto-polls`](./frontend/packages/volto-polls/) | The Volto frontend add-on. |
 
 Got an idea? Found a bug? Let us know by [opening an issue](https://github.com/collective/collective.polls/issues).
 

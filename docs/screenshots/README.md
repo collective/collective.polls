@@ -18,7 +18,7 @@ Start it from the repository root, creating the site on the first run.
 ```shell
 make backend-create-site
 make backend-start
-make frontend-start
+make volto-start
 ```
 
 If either server is not answering, the run skips with a message that says so.

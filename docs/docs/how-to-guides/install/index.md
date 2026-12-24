@@ -10,7 +10,7 @@ myst:
 # Install and upgrade
 
 Get polls running on a site, and keep it current.
-A site needs both add-ons: install the backend first, then the frontend.
+A site needs both add-ons: install the backend first, then the frontend add-on of its frontend, Volto or Aurora.
 
 `````{grid} 1 1 2 2
 :gutter: 3

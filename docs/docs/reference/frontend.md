@@ -1,23 +1,32 @@
 ---
 myst:
   html_meta:
-    "description": "The frontend pieces of @plone-collective/volto-polls that a project can replace or reuse."
-    "property=og:description": "The frontend pieces of @plone-collective/volto-polls that a project can replace or reuse."
+    "description": "The frontend pieces of the Volto and Aurora add-ons of collective.polls that a project can replace or reuse."
+    "property=og:description": "The frontend pieces of the Volto and Aurora add-ons of collective.polls that a project can replace or reuse."
     "property=og:title": "Frontend components"
-    "keywords": "Plone, Volto, polls, component registry, Poll, PollResultsGraph"
+    "keywords": "Plone, Volto, Aurora, polls, components, registry"
 ---
 
 # Frontend components
 
-The add-on registers these components in Volto's component registry.
+The Volto add-on, `@plone-collective/volto-polls`, and the Aurora add-on, `@plone-collective/aurora-polls`, register the same components under the same names.
+The Volto add-on registers them in Volto's component registry, and the Aurora add-on in Plone Aurora's.
 See {doc}`/how-to-guides/customize-the-frontend` to replace them.
 
-| Name | Dependencies | Is |
-|---|---|---|
-| `Poll` | none | The poll itself: its question, status messages, vote form, and results. The poll view and the Poll block both use it. |
-| `PollResultsGraph` | `bar`, `pie`, or `numbers` | The chart for one graph type. |
+## Side by side
+
+| Name | Volto | Aurora |
+| --- | --- | --- |
+| `Poll` | Registered, replaceable | Registered, replaceable |
+| `PollResultsGraph` | Registered for `bar`, `pie`, and `numbers` | Not registered: the chart is chosen inside the add-on |
+| Poll view | The default view of `collective.polls.poll` | The default view of `collective.polls.poll` |
+| Poll block, `poll` | Registered | Registered |
+| `poll_options` widget | Registered | Registered |
+| Content icon | Set in `contentIcons` | Not set |
 
 ## `Poll`
+
+The properties are the same in both add-ons.
 
 | Property | Type | Description |
 |---|---|---|
@@ -34,16 +43,16 @@ See {doc}`/how-to-guides/customize-the-frontend` to replace them.
 
 ## `PollResultsGraph`
 
+Volto only.
+The Volto add-on registers one component per graph type, with the graph type as its dependency.
+
 | Property | Type | Description |
 |---|---|---|
 | `results` | list | The results, in the poll's option order, as the `results` of the `@poll` service. |
 
 A graph type without a registered component is drawn as `numbers`.
 
-## Other pieces
+## Shared types
 
-| Piece | Name |
-|---|---|
-| Poll view | The default view of `collective.polls.poll`. |
-| Options widget | The `poll_options` widget, which edits a poll's options. |
-| Content icon | A bar chart icon for `collective.polls.poll`, in the `contentIcons` setting. |
+The types of the poll API, such as `PollResult`, come from the core package `@plone-collective/polls`, which both add-ons use.
+The core has no React UI.

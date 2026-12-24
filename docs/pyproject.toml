@@ -24,7 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.14",
 ]
-# The backend package is installed so conf.py reads its version from it.
+# The add-on is installed so conf.py reads its version from it.
 dependencies = [
     "collective.polls",
 ]
@@ -62,4 +62,4 @@ Repository = "https://github.com/collective/collective.polls"
 Documentation = "https://collective.github.io/collective.polls/"
 
 [tool.uv.sources]
-"collective.polls" = { path = "../backend/", editable = true }
+"collective.polls" = { path = "../packages/collective-polls/", editable = true }
