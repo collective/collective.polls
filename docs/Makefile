@@ -146,10 +146,6 @@ screenshots:  ## Capture every screenshot of both frontends, then compose the si
 	@"$(BIN)/pytest" screenshots/test_references.py -q
 # /screenshots
 
-.PHONY: favicon
-favicon:  ## Rebuild docs/_static/favicon.ico from logo.svg (needs rsvg-convert)
-	@python3 scripts/favicon.py
-
 .PHONY: test
 test: clean vale linkcheckbroken doctest  ## Clean docs build, then run vale, linkcheckbroken, and doctest
 

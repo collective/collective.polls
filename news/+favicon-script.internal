@@ -1,0 +1,1 @@
+The `make favicon` target and its script are removed: the documentation uses the stock Plone favicon, which is no longer built from the logo. @ericof

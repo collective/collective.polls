@@ -82,12 +82,8 @@ make docs-screenshots
 
 ### Replace static files
 
-The logo and the favicon are `docs/_static/logo.svg` and `docs/_static/favicon.ico`.
-The favicon is built from the logo; after changing `logo.svg`, rebuild it with the following command, which needs `rsvg-convert` from [librsvg](https://gitlab.gnome.org/GNOME/librsvg).
-
-```shell
-make favicon
-```
+The logo and the favicon are `docs/docs/_static/logo.svg` and `docs/docs/_static/favicon.ico`.
+They are the Plone logo and the Plone favicon, the same files as in the sister add-ons' documentation; replace both files together.
 
 If you rename `logo.svg`, update the `html_logo`, `ogp_image`, and `latex_logo` keys in `conf.py`.
 
