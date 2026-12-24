@@ -185,7 +185,7 @@ i18n:  ## Update locales
 .PHONY: docs-install
 docs-install:  ## Install the documentation toolchain
 	@echo "$(GREEN)==> Install documentation requirements$(RESET)"
-	$(MAKE) -C "./docs/" install
+	$(MAKE) -C "./backend/" install-docs
 
 .PHONY: docs-build
 docs-build:  ## Build the documentation, warnings as errors

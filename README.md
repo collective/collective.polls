@@ -50,10 +50,10 @@ A site needs the backend package, and one frontend package.
 
 | Package | Registry | Is |
 | --- | --- | --- |
-| [`collective.polls`](./packages/collective-polls/README.md) | PyPI | The Plone backend add-on. |
-| [`@plone-collective/volto-polls`](./packages/volto-polls/README.md) | npm | The Volto frontend add-on. |
-| [`@plone-collective/aurora-polls`](./packages/aurora-polls/README.md) | npm | The Plone Aurora frontend add-on. |
-| [`@plone-collective/polls`](./packages/polls/README.md) | npm | The framework-independent core that both frontend add-ons share. It has no React UI. |
+| [`collective.polls`](https://github.com/collective/collective.polls/blob/main/packages/collective-polls/README.md) | PyPI | The Plone backend add-on. |
+| [`@plone-collective/volto-polls`](https://github.com/collective/collective.polls/blob/main/packages/volto-polls/README.md) | npm | The Volto frontend add-on. |
+| [`@plone-collective/aurora-polls`](https://github.com/collective/collective.polls/blob/main/packages/aurora-polls/README.md) | npm | The Plone Aurora frontend add-on. |
+| [`@plone-collective/polls`](https://github.com/collective/collective.polls/blob/main/packages/polls/README.md) | npm | The framework-independent core that both frontend add-ons share. It has no React UI. |
 
 ## Apps 🧪
 
@@ -61,9 +61,9 @@ The apps run the packages in a development site, with example content.
 
 | App | Folder | Is | Port |
 | --- | --- | --- | --- |
-| Backend | [`backend/`](./backend/) | A Plone 6.2.4 site, with the `demo` package that holds the example content of both frontends. | 8080 |
-| Volto | [`volto/`](./volto/) | A Volto app that runs `volto-polls`. | 3000 |
-| Aurora | [`aurora/`](./aurora/) | A Plone Aurora app that runs `aurora-polls`. | 3100 |
+| Backend | [`backend/`](https://github.com/collective/collective.polls/tree/main/backend) | A Plone 6.2.4 site, with the `demo` package that holds the example content of both frontends. | 8080 |
+| Volto | [`volto/`](https://github.com/collective/collective.polls/tree/main/volto) | A Volto app that runs `volto-polls`. | 3000 |
+| Aurora | [`aurora/`](https://github.com/collective/collective.polls/tree/main/aurora) | A Plone Aurora app that runs `aurora-polls`. | 3100 |
 
 ## Install in your project 🔧
 
@@ -225,7 +225,7 @@ make check
 
 ## Documentation 📚
 
-The documentation lives at [collective.github.io/collective.polls](https://collective.github.io/collective.polls/), and its sources in [`docs/`](./docs/).
+The documentation lives at [collective.github.io/collective.polls](https://collective.github.io/collective.polls/), and its sources in [`docs/`](https://github.com/collective/collective.polls/tree/main/docs).
 
 To build it locally, run the following commands.
 
