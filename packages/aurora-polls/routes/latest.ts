@@ -7,20 +7,53 @@ import { contentPath } from './backend';
 const STATES = ['open', 'closed'];
 
 /**
- * `/@poll-latest?root=<folder>&state=open|closed`: the newest poll of a state
- * below a folder, as `{ path, title }`, or `null` when there is none.
+ * The navigation root of a content item, as `@navroot` gives it, or the site
+ * root when the item has none. The same rule as the Volto add-on's.
+ */
+async function navigationRoot(
+  cli: { config: { apiPath: string; token?: string } },
+  path: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const headers = new Headers({ Accept: 'application/json' });
+  if (cli.config.token)
+    headers.set('Authorization', `Bearer ${cli.config.token}`);
+  const response = await fetch(`${cli.config.apiPath}${path}/@navroot`, {
+    headers,
+    signal,
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    return '';
+  }
+  const navroot = (await response.json()) as { '@id'?: string };
+  const id = navroot['@id'] ?? '';
+  const flat = id.startsWith(cli.config.apiPath)
+    ? id.slice(cli.config.apiPath.length)
+    : '';
+  return contentPath(flat.replace(/^\/+/, '')) ?? '';
+}
+
+/**
+ * `/@poll-latest?context=<content path>&state=open|closed`: the newest poll of
+ * a state below the navigation root of the content, as `{ path, title }`, or
+ * `null` when there is none. Searching from the navigation root is what the
+ * Volto block does.
  */
 export async function loader({
   request,
   context,
 }: LoaderFunctionArgs<RouterContextProvider>) {
   const url = new URL(request.url);
-  const root = contentPath(url.searchParams.get('root') ?? '');
+  const given = contentPath(
+    (url.searchParams.get('context') ?? '').replace(/^\/+/, ''),
+  );
   const state = url.searchParams.get('state') ?? '';
-  if (root === null || !STATES.includes(state)) {
+  if (given === null || !STATES.includes(state)) {
     return new Response('Bad Request', { status: 400 });
   }
   const cli = context.get(ploneClientContext);
+  const root = await navigationRoot(cli, given, request.signal);
   const query = new URLSearchParams({
     portal_type: POLL_TYPE,
     review_state: state,

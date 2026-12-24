@@ -7,6 +7,8 @@ import type { PollBlockData } from '@plone-collective/polls';
 
 export interface PollBlockViewProps {
   data: PollBlockData;
+  /** Path of the content the block is in: the latest poll is searched from its navigation root. */
+  context?: string;
   /** Rendered by the block's edit: no voting, and a note when empty. */
   isEditMode?: boolean;
 }
@@ -19,11 +21,12 @@ export interface PollBlockViewProps {
  */
 export const PollBlockView = ({
   data,
+  context = '',
   isEditMode = false,
 }: PollBlockViewProps) => {
   const { t } = useTranslation();
   const chosen = data.mode === 'chosen';
-  const latest = useLatestPoll('', Boolean(data.show_closed), !chosen);
+  const latest = useLatestPoll(context, Boolean(data.show_closed), !chosen);
   const picked = data.poll?.[0];
   const path = chosen ? (picked ? pollPath(picked['@id']) : null) : latest.path;
   const title = chosen ? (picked?.title ?? picked?.Title) : latest.title;
@@ -56,7 +59,10 @@ export const PollBlockView = ({
 
 /** The Aurora block view: the data of the block, as the content gives it. */
 export const PollBlockRender = (props: BlockViewProps) => (
-  <PollBlockView data={(props.data ?? {}) as PollBlockData} />
+  <PollBlockView
+    data={(props.data ?? {}) as PollBlockData}
+    context={pollPath(props.content?.['@id'] ?? '')}
+  />
 );
 
 export default PollBlockView;

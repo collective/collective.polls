@@ -18,12 +18,12 @@ export interface UseLatestPollResult {
  * The newest open poll below a folder, or the newest closed one when none is
  * open and `showClosed` asks for it.
  *
- * @param root The folder to search in; the site root by default.
+ * @param context The content the block is in: the search starts from its navigation root.
  * @param showClosed Fall back to the newest closed poll.
  * @param enabled Search at all; off when the block shows a chosen poll.
  */
 export function useLatestPoll(
-  root: string,
+  context: string,
   showClosed: boolean,
   enabled: boolean,
 ): UseLatestPollResult {
@@ -38,12 +38,12 @@ export function useLatestPoll(
     const controller = new AbortController();
     const search = async () => {
       let latest: LatestPoll | null = await fetchLatestPoll(
-        root,
+        context,
         'open',
         controller.signal,
       );
       if (!latest && showClosed) {
-        latest = await fetchLatestPoll(root, 'closed', controller.signal);
+        latest = await fetchLatestPoll(context, 'closed', controller.signal);
       }
       return latest;
     };
@@ -60,7 +60,7 @@ export function useLatestPoll(
       },
     );
     return () => controller.abort();
-  }, [root, showClosed, enabled]);
+  }, [context, showClosed, enabled]);
 
   return found;
 }

@@ -21,9 +21,12 @@ export const pollUrl = (path: string) => `/${POLL_ROUTE}${pollPath(path)}`;
 /** The route that records a vote in a poll. */
 export const voteUrl = (path: string) => `/${VOTE_ROUTE}${pollPath(path)}`;
 
-/** The route that finds the newest poll of a state below a folder. */
-export const latestUrl = (root: string, state: 'open' | 'closed') =>
-  `/${LATEST_ROUTE}?${new URLSearchParams({ root: pollPath(root), state })}`;
+/**
+ * The route that finds the newest poll of a state, below the navigation root
+ * of the content at `context`.
+ */
+export const latestUrl = (context: string, state: 'open' | 'closed') =>
+  `/${LATEST_ROUTE}?${new URLSearchParams({ context: pollPath(context), state })}`;
 
 /** Why a request failed: the status, and the `type` of the error body. */
 export async function failure(response: Response): Promise<PollError> {
@@ -71,13 +74,13 @@ export async function postVote(
   return (await response.json()) as PollState;
 }
 
-/** The newest poll of a state below a folder, or `null` when there is none. */
+/** The newest poll of a state below the navigation root, or `null` when there is none. */
 export async function fetchLatestPoll(
-  root: string,
+  context: string,
   state: 'open' | 'closed',
   signal?: AbortSignal,
 ): Promise<LatestPoll | null> {
-  const response = await fetch(latestUrl(root, state), {
+  const response = await fetch(latestUrl(context, state), {
     credentials: 'include',
     headers: JSON_HEADERS,
     signal,

@@ -19,7 +19,7 @@ describe('routes of the browser', () => {
   it('names the resource routes after the poll path', () => {
     expect(pollUrl('/news/poll')).toBe('/@poll/news/poll');
     expect(voteUrl('http://x/news/poll/@poll')).toBe('/@vote/news/poll');
-    expect(latestUrl('', 'open')).toBe('/@poll-latest?root=&state=open');
+    expect(latestUrl('', 'open')).toBe('/@poll-latest?context=&state=open');
   });
 });
 

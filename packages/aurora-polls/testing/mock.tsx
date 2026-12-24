@@ -35,7 +35,7 @@ export const pollState = (overrides: Partial<PollState> = {}): PollState => ({
  */
 export const mockPoll =
   (overrides: Partial<PollState> = {}): Decorator =>
-  (Story) => {
+  function MockedPoll(Story) {
     const body = JSON.stringify(pollState(overrides));
     const original = window.fetch;
     window.fetch = async (input, init) => {
@@ -48,7 +48,5 @@ export const mockPoll =
       }
       return original(input, init);
     };
-    return function MockedPoll() {
-      return <Story />;
-    };
+    return <Story />;
   };

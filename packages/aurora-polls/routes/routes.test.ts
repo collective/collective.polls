@@ -126,25 +126,47 @@ describe('the latest poll route', () => {
     vi.unstubAllGlobals();
   });
 
+  const json = (body: unknown) =>
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
   it('finds the newest open poll and gives its app path and title', async () => {
-    const fetchMock = vi.fn(
-      async () =>
-        new Response(
-          JSON.stringify({
-            items: [{ '@id': `${API}/news/poll`, title: 'Q' }],
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
-        ),
+    const fetchMock = vi.fn(async (url: string) =>
+      url.includes('@navroot')
+        ? json({ '@id': API })
+        : json({ items: [{ '@id': `${API}/news/poll`, title: 'Q' }] }),
     );
     vi.stubGlobal('fetch', fetchMock);
     const response = await latestLoader({
-      request: new Request('http://front/@poll-latest?root=&state=open'),
+      request: new Request('http://front/@poll-latest?context=&state=open'),
       context: contextWith(),
     } as never);
     expect(await response.json()).toEqual({ path: '/news/poll', title: 'Q' });
-    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    const [url] = fetchMock.mock.calls[1] as unknown as [string];
     expect(url).toContain(`${API}/@search?`);
     expect(url).toContain('review_state=open');
+  });
+
+  it('searches from the navigation root of the given content', async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url.includes('@navroot')
+        ? json({ '@id': `${API}/news` })
+        : json({ items: [] }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await latestLoader({
+      request: new Request(
+        'http://front/@poll-latest?context=/news/article&state=open',
+      ),
+      context: contextWith(),
+    } as never);
+    const urls = fetchMock.mock.calls.map(
+      (call) => (call as unknown as [string])[0],
+    );
+    expect(urls[0]).toBe(`${API}/news/article/@navroot`);
+    expect(urls[1]).toContain(`${API}/news/@search?`);
   });
 
   it('gives null when there is no poll', async () => {
@@ -159,7 +181,7 @@ describe('the latest poll route', () => {
       ),
     );
     const response = await latestLoader({
-      request: new Request('http://front/@poll-latest?state=closed'),
+      request: new Request('http://front/@poll-latest?context=&state=closed'),
       context: contextWith(),
     } as never);
     expect(await response.json()).toBeNull();
@@ -167,7 +189,7 @@ describe('the latest poll route', () => {
 
   it('refuses a state it does not search for', async () => {
     const response = await latestLoader({
-      request: new Request('http://front/@poll-latest?state=private'),
+      request: new Request('http://front/@poll-latest?context=&state=private'),
       context: contextWith(),
     } as never);
     expect(response.status).toBe(400);
@@ -179,7 +201,7 @@ describe('the latest poll route', () => {
       vi.fn(async () => new Response('', { status: 500 })),
     );
     const response = await latestLoader({
-      request: new Request('http://front/@poll-latest?state=open'),
+      request: new Request('http://front/@poll-latest?context=&state=open'),
       context: contextWith(),
     } as never);
     expect(response.status).toBe(502);

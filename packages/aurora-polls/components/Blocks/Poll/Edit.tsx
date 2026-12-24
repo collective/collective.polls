@@ -1,5 +1,6 @@
 import type { BlockEditProps } from '@plone/types';
 import { PollBlockView } from './View';
+import { pollPath } from '../../../helpers/url';
 import type { PollBlockData } from '@plone-collective/polls';
 
 /**
@@ -7,7 +8,11 @@ import type { PollBlockData } from '@plone-collective/polls';
  * the block schema's, which the Aurora block editor shows in the sidebar.
  */
 export const PollBlockEdit = (props: BlockEditProps) => (
-  <PollBlockView data={(props.data ?? {}) as PollBlockData} isEditMode />
+  <PollBlockView
+    data={(props.data ?? {}) as PollBlockData}
+    context={pollPath(props.metadata?.['@id'] ?? '')}
+    isEditMode
+  />
 );
 
 export default PollBlockEdit;
