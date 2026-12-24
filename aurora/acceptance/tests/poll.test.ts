@@ -2,11 +2,11 @@ import { expect, test } from './test';
 import { expectNoAccessibilityViolations } from './accessibility';
 
 // The example content of the `aurora` profile (backend/src/demo): the poll
-// "Favorite Ship" is open, "Choose a Captain" is closed, and "All Polls" shows
-// poll blocks.
+// "Favorite Ship" is open, "Choose a Captain" is closed, and the site root
+// shows poll blocks.
 const OPEN_POLL = '/all-polls/favorite-ship';
 const CLOSED_POLL = '/all-polls/choose-a-captain';
-const POLL_PAGE = '/all-polls';
+const POLL_PAGE = '/';
 
 test.describe('poll view', () => {
   test('an open poll asks for a vote, and thanks the visitor for it', async ({
@@ -16,7 +16,8 @@ test.describe('poll view', () => {
     await expect(page.getByRole('heading', { name: 'Favorite Ship' })).toBeVisible();
     const choices = page.getByRole('radiogroup');
     await expect(choices).toBeVisible();
-    await choices.getByRole('radio').first().check();
+    // The radio input is visually hidden: a user clicks its label.
+    await choices.locator('label').first().click();
     await page.getByRole('button', { name: 'Vote' }).click();
     await expect(page.getByText('Thanks for your vote')).toBeVisible();
   });
