@@ -22,7 +22,7 @@ A site needs this backend add-on and one of the frontend add-ons.
 ## Requirements
 
 - Plone 6.2.
-- Python 3.10 to 3.14.
+- Python 3.11 to 3.14.
 
 ## Install
 
