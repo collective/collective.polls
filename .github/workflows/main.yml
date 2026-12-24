@@ -106,6 +106,7 @@ jobs:
       artifacts-docs-name: ${{ needs.docs.outputs.artifacts-name }}
       artifacts-storybook-name: ${{ needs.storybook.outputs.artifacts-name }}
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
