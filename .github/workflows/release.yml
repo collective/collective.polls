@@ -1,0 +1,214 @@
+name: Release
+
+# Publishes the packages of this repository when a GitHub release is published:
+# the Python package to PyPI and the Node packages to npm. `repoplone release`
+# bumps the versions, builds the changelogs, tags and creates that release;
+# for a package with `mode = "trusted"` it uploads nothing itself.
+#
+# The packages come from repository.toml, through `repoplone packages` at the
+# release tag: a new trusted package needs no change here.
+# The Python package is built by release-build-python.yml and published to PyPI
+# by the publish-pypi job below. A Node package is packed and published by
+# release-npm.yml, one package at a time, each after the packages of this
+# release it depends on.
+#
+# Both registries use trusted publishing (OIDC), so no token is stored here.
+# Each package needs a trusted publisher for this repository, this workflow file
+# (release.yml) and the "release" environment. npm checks the publisher against
+# this file even when the publish runs in release-npm.yml. PyPI does not
+# support trusted publishing from a reusable workflow, so its publish job stays
+# here.
+#
+# To retry a release whose publishing failed, run this workflow by hand, from
+# main, with the release's tag. Versions already on a registry are skipped.
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (for example 3.0.0a4)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  # The tag being released, whichever event started the run.
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  config:
+    name: "Read the packages"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.packages.outputs.tag }}
+      packages: ${{ steps.packages.outputs.packages }}
+      python: ${{ steps.packages.outputs.python }}
+      node: ${{ steps.packages.outputs.node }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+
+      # The packages with `mode = "trusted"` in their [package.publishing]
+      # table: a Python package goes to PyPI, a Node package to npm. Each Node
+      # package carries its `workspace`, the component that packs it.
+      - name: Read the packages from repository.toml
+        id: packages
+        run: |
+          repoplone() { uvx --python 3.12 --prerelease=allow --from "repoplone>=2.0.0a5" repoplone "$@"; }
+          PACKAGES=$(repoplone packages --publishing trusted --json)
+          PYTHON=$(repoplone packages --publishing trusted --family python --json)
+          NODE=$(repoplone packages --publishing trusted --family node --json)
+          # Orders the Node packages so each comes after the packages of this
+          # release it depends on, from their package.json: npm publishes them
+          # in this order. The ${...} in the script is JavaScript, not shell.
+          # shellcheck disable=SC2016
+          NODE=$(NODE="$NODE" node -e '
+            const fs = require("fs");
+            const packages = JSON.parse(process.env.NODE);
+            const byName = new Map(packages.map((p) => [p.name, p]));
+            const deps = (name) => {
+              const manifest = JSON.parse(fs.readFileSync(`${byName.get(name).path}/package.json`));
+              return Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })
+                .filter((dep) => byName.has(dep));
+            };
+            const order = [];
+            const done = new Set();
+            const visit = (name, path) => {
+              if (done.has(name)) return;
+              if (path.includes(name)) throw new Error(`Dependency cycle: ${[...path, name].join(" -> ")}`);
+              for (const dep of deps(name)) visit(dep, [...path, name]);
+              done.add(name);
+              order.push(byName.get(name));
+            };
+            for (const p of packages) visit(p.name, []);
+            console.log(JSON.stringify(order));
+          ')
+          {
+            echo "tag=$RELEASE_TAG"
+            echo "packages=$PACKAGES"
+            echo "python=$PYTHON"
+            echo "node=$NODE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Python packages: $PYTHON"
+          echo "Node packages: $NODE"
+
+  build-python:
+    name: "Python"
+    needs:
+      - config
+    if: ${{ needs.config.outputs.python != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.config.outputs.python) }}
+    uses: ./.github/workflows/release-build-python.yml
+    with:
+      ref: ${{ needs.config.outputs.tag }}
+      name: ${{ matrix.package.name }}
+      path: ${{ matrix.package.path }}
+      artifact: pypi-${{ matrix.package.slug }}
+
+  # One package at a time, in the order of the matrix: a package is published
+  # only after the packages it depends on. When one fails, the rest are
+  # cancelled, so no package goes out without its dependencies.
+  npm:
+    name: "npm"
+    needs:
+      - config
+    if: ${{ needs.config.outputs.node != '[]' }}
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        package: ${{ fromJSON(needs.config.outputs.node) }}
+    uses: ./.github/workflows/release-npm.yml
+    with:
+      ref: ${{ needs.config.outputs.tag }}
+      name: ${{ matrix.package.name }}
+      workspace: ${{ matrix.package.workspace.path }}
+      workspace-type: ${{ matrix.package.workspace.type }}
+      artifact: npm-${{ matrix.package.slug }}
+
+  publish-pypi:
+    name: "Publish to PyPI"
+    needs:
+      - build-python
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - name: Download the distributions
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pypi-*
+          merge-multiple: true
+          path: dist/
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Lets a manual retry pass over files already on PyPI.
+          skip-existing: true
+
+  report:
+    name: "Final report"
+    if: ${{ always() }}
+    needs:
+      - config
+      - build-python
+      - publish-pypi
+      - npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write report
+        env:
+          TAG: ${{ needs.config.outputs.tag }}
+          PACKAGES: ${{ needs.config.outputs.packages }}
+          PYPI_RESULT: ${{ needs.publish-pypi.result }}
+          NPM_RESULT: ${{ needs.npm.result }}
+        run: |
+          {
+            echo "# Release ${TAG:-$RELEASE_TAG}"
+            echo
+            if [ -z "$PACKAGES" ]; then
+              echo "The packages could not be read from repository.toml."
+              exit 0
+            fi
+            echo "| Package | Registry | Version | Publish |"
+            echo "| --- | --- | --- | --- |"
+            # Links to the package page only when its publish job succeeded.
+            jq -r --arg pypi "$PYPI_RESULT" --arg npm "$NPM_RESULT" '
+              .[]
+              | if .family == "python" then
+                  {registry: "PyPI", result: $pypi,
+                   url: "https://pypi.org/project/\(.name)/\(.version)/"}
+                else
+                  {registry: "npm", result: $npm,
+                   url: "https://www.npmjs.com/package/\(.name)/v/\(.version)"}
+                end + {name, version}
+              | (if .result == "success" then "[\(.name)](\(.url))" else .name end) as $label
+              | "| \($label) | \(.registry) | \(.version) | \(.result) |"
+            ' <<< "$PACKAGES"
+          } >> "$GITHUB_STEP_SUMMARY"

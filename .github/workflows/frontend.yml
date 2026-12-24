@@ -1,8 +1,15 @@
 name: Frontend CI
 
+# One frontend component: the Volto app in `volto`, or the Aurora app in
+# `aurora`. Each app's Makefile has the same targets.
+
 on:
   workflow_call:
     inputs:
+      name:
+        description: "Name of the frontend, for the job titles"
+        required: true
+        type: string
       base-tag:
         required: true
         type: string
@@ -15,47 +22,57 @@ on:
       node-version:
         required: true
         type: string
-      volto-version:
+      build-args:
+        description: "Build arguments of the container image"
         required: true
         type: string
       working-directory:
-        required: false
+        required: true
         type: string
-        default: frontend
+      frontend-url:
+        description: "Address of the production frontend that the acceptance tests run against"
+        required: true
+        type: string
 
 jobs:
   code-analysis:
-    name: "Frontend: Codeanalysis"
+    name: "${{ inputs.name }}: Codeanalysis"
     uses: plone/meta/.github/workflows/frontend-code.yml@2.x
     with:
       node-version: ${{ inputs.node-version }}
       working-directory: ${{ inputs.working-directory }}
 
   i18n:
-    name: "Frontend: i18n"
+    name: "${{ inputs.name }}: i18n"
     uses: plone/meta/.github/workflows/frontend-i18n.yml@2.x
     with:
       node-version: ${{ inputs.node-version }}
       working-directory: ${{ inputs.working-directory }}
 
   unit:
-    name: "Frontend: Unit tests"
+    name: "${{ inputs.name }}: Unit tests"
     uses: plone/meta/.github/workflows/frontend-unit.yml@2.x
     with:
       node-version: ${{ inputs.node-version }}
       working-directory: ${{ inputs.working-directory }}
 
-  # Storybook is not built here. It is built from main.yml, only on the branch
-  # that publishes, because its output is deployed as part of the documentation
-  # site rather than on its own. See tmp-frontend-storybook.yml.
+  acceptance:
+    name: "${{ inputs.name }}: Acceptance"
+    uses: ./.github/workflows/acceptance.yml
+    with:
+      name: ${{ inputs.name }}
+      node-version: ${{ inputs.node-version }}
+      working-directory: ${{ inputs.working-directory }}
+      frontend-url: ${{ inputs.frontend-url }}
 
   release:
-    name: "Frontend: Build and publish container image"
+    name: "${{ inputs.name }}: Build and publish container image"
     uses: plone/meta/.github/workflows/container-image-build-push.yml@2.x
     needs:
       - code-analysis
       - i18n
       - unit
+      - acceptance
     permissions:
       contents: read
       packages: write
@@ -63,9 +80,11 @@ jobs:
       base-tag: ${{ inputs.base-tag }}
       image-name-prefix: ${{ inputs.image-name-prefix }}
       image-name-suffix: ${{ inputs.image-name-suffix }}
-      working-directory: ${{ inputs.working-directory }}
-      build-args: |
-        VOLTO_VERSION=${{ inputs.volto-version }}
+      # The image builds from the repository root, to copy the add-ons in
+      # packages/ next to the app.
+      working-directory: "."
+      dockerfile: ${{ inputs.working-directory }}/Dockerfile
+      build-args: ${{ inputs.build-args }}
       push: ${{ github.event_name != 'pull_request' }}
     secrets:
       username: ${{ github.actor }}
@@ -79,14 +98,16 @@ jobs:
       - code-analysis
       - i18n
       - unit
+      - acceptance
       - release
     steps:
       - name: Write report
         run: |
-          echo '# Workflow Report' >> $GITHUB_STEP_SUMMARY
+          echo '# ${{ inputs.name }} Workflow Report' >> $GITHUB_STEP_SUMMARY
           echo '| Job ID | Conclusion |' >> $GITHUB_STEP_SUMMARY
           echo '| --- | --- |' >> $GITHUB_STEP_SUMMARY
           echo '| code-analysis | ${{ needs.code-analysis.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| i18n | ${{ needs.i18n.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| unit | ${{ needs.unit.result }} |' >> $GITHUB_STEP_SUMMARY
+          echo '| acceptance | ${{ needs.acceptance.result }} |' >> $GITHUB_STEP_SUMMARY
           echo '| release | ${{ needs.release.result }} |' >> $GITHUB_STEP_SUMMARY

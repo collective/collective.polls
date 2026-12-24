@@ -1,0 +1,68 @@
+name: Documentation Deploy
+
+# Assembles the documentation and the Storybook artifacts into one site and
+# deploys it to GitHub Pages:
+#
+#     site/                 the documentation
+#     site/storybook/       the Storybook of the Aurora app, with the Volto app's
+#                           Storybook composed in its volto/ folder
+#
+# One artifact, one deployment, so neither half can overwrite the other. This
+# is why neither builder deploys on its own: see docs.yaml and storybook.yml.
+#
+# The Pages artifact is uploaded in one job and deployed in another, as in
+# GitHub's own starter workflows.
+#
+# Requires the repository's Pages source to be set to "GitHub Actions".
+
+on:
+  workflow_call:
+    inputs:
+      artifacts-docs-name:
+        type: string
+        required: true
+      artifacts-storybook-name:
+        type: string
+        required: true
+
+jobs:
+
+  build:
+    name: "Assemble the site"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download the documentation
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifacts-docs-name }}
+          path: site
+
+      - name: Download the Storybook
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifacts-storybook-name }}
+          path: site/storybook
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: "Deploy to GitHub Pages"
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

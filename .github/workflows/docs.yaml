@@ -1,5 +1,8 @@
 name: Docs
 
+# Builds the documentation with warnings as errors, and uploads it. The site is
+# deployed by docs-publish.yml, together with the Storybooks.
+
 on:
   workflow_call:
     inputs:
@@ -13,7 +16,7 @@ on:
         default: 'docs-artifacts'
     outputs:
       artifacts-name:
-        description: "Name of the uploaded docs artifact, for tmp-docs-publish.yml"
+        description: "Name of the uploaded docs artifact, for docs-publish.yml"
         value: ${{ jobs.build.outputs.artifacts-name }}
 
 jobs:
@@ -38,15 +41,13 @@ jobs:
         run: uv python install ${{ inputs.python-version }}
         working-directory: docs
 
-      - name: Install
-        run: uv sync
-        working-directory: docs
+      - name: Install the documentation toolchain
+        run: make docs-install
 
       # The build this replaced, plone/meta's docs-build, checked the style
       # too; Vale fails on errors, and only reports warnings and suggestions.
       - name: Check style
-        run: make vale
-        working-directory: docs
+        run: make -C docs vale
 
       # -W turns a warning into an error, so a dead cross reference, an
       # orphaned page or a malformed directive fails here rather than
@@ -54,13 +55,16 @@ jobs:
       - name: Build
         run: make docs-build
 
-      # Named after the ref so the publish job can find it without an
-      # output when this job was skipped for a frontend-only change.
+      # Named after the ref so the publish job can find it. Artifact names
+      # cannot contain "/", which branch names such as dependabot/... do.
       - name: Compute artifact name
         id: artifact-name
         shell: bash
+        env:
+          PREFIX: ${{ inputs.artifacts-name-prefix }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          echo "name=${{ inputs.artifacts-name-prefix }}-${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          echo "name=${PREFIX}-${REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
 
       - name: Upload
         uses: actions/upload-artifact@v7

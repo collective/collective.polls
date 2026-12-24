@@ -1,0 +1,153 @@
+name: Release - publish a Node package to npm
+
+# Packs one Node package at the release tag and publishes it to npm. Called by
+# release.yml, once per Node package, one package at a time.
+#
+# The package is packed in the workspace of an app that installs it (`volto` or
+# `aurora`): its catalog: and workspace: versions only resolve there. A Volto
+# workspace also needs the Volto core checkout, from mrs-developer.
+#
+# npm uses trusted publishing (OIDC). npm checks the trusted publisher against
+# the calling workflow, so each package's publisher names release.yml, not this
+# file, and the "release" environment.
+#
+# Permissions required from the caller: `contents: read` and `id-token: write`.
+# The pack job narrows them to `contents: read`, so the install and build
+# scripts never get an OIDC token.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Tag to publish"
+        required: true
+        type: string
+      name:
+        description: "Package name, as in its package.json"
+        required: true
+        type: string
+      workspace:
+        description: "Folder of the app whose workspace installs the package"
+        required: true
+        type: string
+      workspace-type:
+        description: "repoplone type of that app (node-volto, node-aurora)"
+        required: true
+        type: string
+      artifact:
+        description: "Name of the artifact that carries the tarball"
+        required: true
+        type: string
+      node-version:
+        description: "Node.js version"
+        required: false
+        type: string
+        default: "24.x"
+
+jobs:
+  pack:
+    name: "Pack ${{ inputs.name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ inputs.workspace }}
+    env:
+      PACKAGE: ${{ inputs.name }}
+      WORKSPACE_TYPE: ${{ inputs.workspace-type }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: ${{ inputs.workspace }}/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Install
+        run: |
+          if [ "$WORKSPACE_TYPE" = "node-volto" ]; then
+            pnpm dlx mrs-developer missdev --no-config --fetch-https
+          fi
+          pnpm install --frozen-lockfile
+
+      # pnpm pack runs no build of its own (prepublishOnly is for npm publish),
+      # so a package with a build script is built first.
+      - name: Build
+        run: pnpm --filter "$PACKAGE" run --if-present build
+
+      # Pack from the workspace with --filter: in the package's own folder,
+      # outside the app, pnpm cannot resolve the catalog: versions.
+      - name: Pack
+        run: |
+          mkdir -p dist
+          pnpm --filter "$PACKAGE" pack --pack-destination "$PWD/dist"
+
+      - name: Upload tarball
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ inputs.workspace }}/dist/
+          if-no-files-found: error
+
+  publish:
+    name: "Publish ${{ inputs.name }}"
+    needs:
+      - pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - name: Download the tarball
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact }}
+          path: dist/
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Install npm
+        run: npm install -g npm@12.2.3
+
+      # Pre-releases go to the dist-tag named after the pre-release id
+      # (1.0.0-alpha.6 -> alpha); final versions go to latest.
+      - name: Publish
+        run: |
+          # The leading ./ matters: npm reads a bare "dist/<file>.tgz" as the
+          # GitHub shorthand <user>/<repo> and refuses it (EALLOWGIT).
+          set -- ./dist/*.tgz
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "Expected one tarball in dist/, found: $*"
+            exit 1
+          fi
+          TARBALL=$1
+          MANIFEST=$(tar -xOzf "$TARBALL" package/package.json)
+          NAME=$(echo "$MANIFEST" | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
+          VERSION=$(echo "$MANIFEST" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
+          case "$VERSION" in
+            *-*) DIST_TAG=${VERSION#*-}; DIST_TAG=${DIST_TAG%%.*} ;;
+            *) DIST_TAG=latest ;;
+          esac
+          # Lets a manual retry pass over a version already on npm.
+          if [ -n "$(npm view "$NAME@$VERSION" version 2>/dev/null || true)" ]; then
+            echo "$NAME@$VERSION is already on npm, skipping"
+            exit 0
+          fi
+          echo "Publishing $NAME@$VERSION with dist-tag $DIST_TAG"
+          npm publish "$TARBALL" --access public --tag "$DIST_TAG"
