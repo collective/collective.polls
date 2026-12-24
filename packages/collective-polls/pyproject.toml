@@ -51,7 +51,7 @@ test = [
     "plone.restapi[test]",
     "pytest",
     "pytest-cov",
-    "pytest-plone>=1.1.0",
+    "pytest-plone>=1.1.1",
     "mypy",
 ]
 # The documentation, built by `make docs-build` from the root virtual
