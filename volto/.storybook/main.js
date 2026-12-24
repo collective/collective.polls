@@ -62,8 +62,9 @@ const defaultRazzleOptions = {
 
 module.exports = {
   stories: [
-    '../packages/**/*.mdx',
-    '../packages/**/*.stories.@(js|jsx|ts|tsx)',
+    // One base folder per package: a wildcard folder makes webpack scan
+    // every package's node_modules.
+    '../../packages/volto-polls/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))',
   ],
   addons: [
     '@storybook/addon-links',

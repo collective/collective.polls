@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
-import Wrapper from '@plone/volto/storybook';
+import { RealStoreWrapper as Wrapper } from '@plone/volto/storybook';
 import PollBlockDataForm from './Data';
 import type { PollBlockData } from '@plone-collective/polls';
 
@@ -38,4 +38,11 @@ type Story = StoryObj<typeof meta>;
 export const LatestPoll: Story = { args: { data: { '@type': 'poll' } } };
 export const ChosenPoll: Story = {
   args: { data: { '@type': 'poll', mode: 'chosen' } },
+  parameters: {
+    // Volto's object browser names no input of its selection: the field has
+    // its label, and the rule is off for this story only. Reported upstream.
+    a11y: {
+      config: { rules: [{ id: 'aria-input-field-name', enabled: false }] },
+    },
+  },
 };

@@ -14,11 +14,7 @@ import {
 } from '@plone-collective/polls';
 import useOptionOrder from '../../hooks/useOptionOrder';
 import usePoll from '../../hooks/usePoll';
-import type {
-  PollOption,
-  PollStatusKind,
-  PollState,
-} from '@plone-collective/polls';
+import type { PollOption, PollStatusKind } from '@plone-collective/polls';
 import '../../theme/polls.scss';
 import './poll.scss';
 

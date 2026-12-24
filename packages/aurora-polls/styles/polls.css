@@ -130,8 +130,9 @@
   color: var(--quanta-dijon, #92400e);
 }
 
+/* A fixed color: the poppy of Quanta is too light for text on white. */
 .poll-status__message--error {
-  color: var(--quanta-poppy, #b91c1c);
+  color: #b42318;
 }
 
 .poll-deadline,

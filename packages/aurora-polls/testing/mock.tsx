@@ -33,13 +33,19 @@ export const pollState = (overrides: Partial<PollState> = {}): PollState => ({
  *
  * @param overrides The fields of the poll that differ from an open poll.
  */
-export const mockPoll =
-  (overrides: Partial<PollState> = {}): Decorator =>
+export const mockPoll = (overrides: Partial<PollState> = {}): Decorator =>
   function MockedPoll(Story) {
     const body = JSON.stringify(pollState(overrides));
     const original = window.fetch;
     window.fetch = async (input, init) => {
       const url = typeof input === 'string' ? input : (input as Request).url;
+      if (url.includes('/@poll-latest')) {
+        // The newest poll of the site: the story's poll, under its path.
+        return new Response(
+          JSON.stringify({ path: '/news/poll', title: 'Where shall we meet?' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
       if (url.includes('/@poll/') || url.includes('/@vote/')) {
         return new Response(body, {
           status: 200,

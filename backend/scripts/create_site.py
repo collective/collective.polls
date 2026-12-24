@@ -14,7 +14,7 @@ import transaction
 truthy = frozenset(("t", "true", "y", "yes", "on", "1"))
 
 
-def asbool(s):
+def asbool(s: object) -> bool:
     """Return the boolean value ``True`` if the case-lowered value of string
     input ``s`` is a :term:`truthy string`. If ``s`` is already one of the
     boolean values ``True`` or ``False``, return it."""
@@ -29,7 +29,8 @@ def asbool(s):
 DELETE_EXISTING = asbool(os.getenv("DELETE_EXISTING"))
 EXAMPLE_CONTENT = asbool(os.getenv("EXAMPLE_CONTENT", "1"))
 FRONTEND = os.getenv("FRONTEND", "volto")
-assert FRONTEND in ("volto", "aurora"), FRONTEND
+if FRONTEND not in ("volto", "aurora"):
+    raise ValueError(f"FRONTEND must be volto or aurora, not {FRONTEND!r}")
 
 app = makerequest(globals()["app"])
 

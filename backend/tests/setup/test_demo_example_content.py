@@ -6,9 +6,7 @@ from plone.exportimport.importers.base import BaseImporter
 import pytest
 
 
-@pytest.mark.parametrize(
-    "profile", ["profile-demo:volto", "profile-demo:aurora"]
-)
+@pytest.mark.parametrize("profile", ["profile-demo:volto", "profile-demo:aurora"])
 class TestExampleContent:
     @pytest.fixture(autouse=True)
     def _setup(self, portal, setup_tool, monkeypatch, profile: str) -> None:
