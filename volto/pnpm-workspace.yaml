@@ -7,3 +7,16 @@ packages:
   # Add-ons checked out in packages/ by mrs-developer, if any
   - 'packages/*'
   - 'packages/**/packages/*'
+
+# The build scripts pnpm may run, as pnpm 11 reads them: the same packages as
+# `pnpm.onlyBuiltDependencies` and `pnpm.ignoredBuiltDependencies` in
+# package.json, which pnpm 11 no longer reads.
+allowBuilds:
+  '@parcel/watcher': false
+  core-js: true
+  core-js-pure: true
+  cypress: false
+  es5-ext: true
+  esbuild: true
+  lightningcss-cli: true
+  unrs-resolver: true
