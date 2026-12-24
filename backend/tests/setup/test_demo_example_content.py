@@ -6,19 +6,24 @@ from plone.exportimport.importers.base import BaseImporter
 import pytest
 
 
-class TestSetupInitial:
+@pytest.mark.parametrize(
+    "profile", ["profile-demo:volto", "profile-demo:aurora"]
+)
+class TestExampleContent:
     @pytest.fixture(autouse=True)
-    def _setup(self, portal, setup_tool, monkeypatch) -> None:
+    def _setup(self, portal, setup_tool, monkeypatch, profile: str) -> None:
         self.portal = portal
         # The importers commit along the way, which would leak the example
         # content into the layer, and from there into every later test.
         monkeypatch.setattr(BaseImporter, "intermediate_commits", False)
         with api.env.adopt_roles(["Manager"]):
-            setup_tool.runAllImportStepsFromProfile("profile-demo:volto")
+            setup_tool.runAllImportStepsFromProfile(profile)
 
     @pytest.mark.parametrize(
         "path,portal_type",
         [
+            ("all-polls", "Document"),
+            ("all-polls/away-team", "collective.polls.poll"),
             ("images", "Document"),
             ("images/plone-foundation.png", "Image"),
         ],
