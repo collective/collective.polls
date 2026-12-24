@@ -14,7 +14,7 @@ from collective.polls.options import normalize_options
 from collective.polls.options import OPTIONS_SCHEMA
 from collective.polls.utility import IPolls
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 from plone import api
 from plone.dexterity.content import Container
 from plone.schema import JSONField
@@ -205,7 +205,7 @@ class Poll(Container):
         if close_date is None:
             return None
         if close_date.tzinfo is None:
-            return close_date.replace(tzinfo=timezone.utc)
+            return close_date.replace(tzinfo=UTC)
         return close_date
 
     @property
@@ -216,7 +216,7 @@ class Poll(Container):
         everyone, as a closed one does, even while it is still open.
         """
         closes_at = self.closes_at()
-        return closes_at is not None and datetime.now(timezone.utc) >= closes_at
+        return closes_at is not None and datetime.now(UTC) >= closes_at
 
     @property
     def multiple_choice(self) -> bool:

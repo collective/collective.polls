@@ -9,13 +9,13 @@ from collective.polls.interfaces import AlreadyVoted
 from collective.polls.interfaces import PollClosed
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
+from datetime import timezone, UTC
 
 import pytest
 
 
-PAST = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
-FUTURE = datetime(2099, 12, 31, 23, 0, tzinfo=timezone.utc)
+PAST = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+FUTURE = datetime(2099, 12, 31, 23, 0, tzinfo=UTC)
 
 
 class TestClosesAt:
@@ -41,7 +41,7 @@ class TestClosesAt:
         """A date stored without a timezone, as code may set it, is UTC."""
         self.poll.close_date = datetime(2026, 1, 1, 12, 0)
         assert self.poll.closes_at() == PAST
-        assert self.poll.closes_at().tzinfo is timezone.utc
+        assert self.poll.closes_at().tzinfo is UTC
 
     def test_missing_attribute(self):
         """Polls saved before the field existed never expire."""

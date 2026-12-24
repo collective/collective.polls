@@ -9,7 +9,7 @@ from . import SCHEMA
 from . import THREE_OPTIONS
 from copy import deepcopy
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 
 import json
 import jsonschema
@@ -37,7 +37,7 @@ SCENARIOS = {
         "member",
         {
             "voters": VOTERS,
-            "close_date": datetime(2099, 12, 31, 23, 0, tzinfo=timezone.utc),
+            "close_date": datetime(2099, 12, 31, 23, 0, tzinfo=UTC),
         },
     ),
     # Past its closing date: still open, but no more votes, and results
@@ -46,7 +46,7 @@ SCENARIOS = {
         "member",
         {
             "voters": VOTERS,
-            "close_date": datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc),
+            "close_date": datetime(2026, 1, 1, 12, 0, tzinfo=UTC),
         },
     ),
     "open-anonymous": ("anonymous", {"voters": VOTERS}),

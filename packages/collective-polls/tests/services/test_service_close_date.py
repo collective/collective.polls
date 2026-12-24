@@ -4,7 +4,7 @@ from collective.polls.interfaces import IPollVotes
 from collective.polls.serializers.poll import results_visible
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
+from datetime import timezone, UTC
 from plone import api
 
 import pytest
@@ -14,8 +14,8 @@ import transaction
 #: Three votes: two for "Yes", one for "No".
 VOTERS = {"someone": 0, "someone-else": 0, "voter": 1}
 
-PAST = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
-FUTURE = datetime(2099, 12, 31, 23, 0, tzinfo=timezone.utc)
+PAST = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+FUTURE = datetime(2099, 12, 31, 23, 0, tzinfo=UTC)
 
 
 class TestPayload:

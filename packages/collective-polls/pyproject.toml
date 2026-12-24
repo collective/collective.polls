@@ -4,7 +4,7 @@ dynamic = ["version"]
 description = "A content type, workflow, and Volto block for conducting online polls, for anonymous and logged-in users."
 readme = "README.md"
 license = "GPL-2.0-only"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     { name = "Franco Pellegrini", email = "frapell@ravvit.net" },
 ]
@@ -26,7 +26,6 @@ classifiers = [
     "Intended Audience :: System Administrators",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -128,7 +127,7 @@ name = "Tests"
 showcontent = true
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 88
 fix = true
 lint.select = [
@@ -216,8 +215,8 @@ show_missing = true
 skip_covered = true
 
 [tool.mypy]
-# plone-stubs uses 3.12 syntax in its stubs; ruff's py310 target keeps
-# this package's own code 3.10-compatible.
+# plone-stubs uses 3.12 syntax in its stubs; ruff's py311 target keeps
+# this package's own code 3.11-compatible.
 python_version = "3.12"
 files = ["src"]
 # Native namespace: resolve modules as collective.polls.*, not polls.*.

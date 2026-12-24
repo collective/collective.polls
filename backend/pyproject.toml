@@ -4,7 +4,7 @@ dynamic = ["version"]
 description = "Demo project of collective.polls: a Plone site to develop and try the polls, with the Volto and Aurora example content."
 readme = "README.md"
 license = "GPL-2.0-only"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     { name = "Franco Pellegrini", email = "frapell@ravvit.net" },
 ]
@@ -16,7 +16,6 @@ classifiers = [
     "Framework :: Plone :: Addon",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -72,7 +71,7 @@ exclude = [
 packages = ["src/demo"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 88
 fix = true
 lint.select = [

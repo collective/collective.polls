@@ -10,7 +10,7 @@ from collective.polls.interfaces import PollStateDict
 from collective.polls.vocabularies.show_results import AFTER_VOTE
 from collective.polls.vocabularies.show_results import ALWAYS
 from collective.polls.vocabularies.show_results import show_results_choice
-from datetime import timezone
+from datetime import UTC
 from plone import api
 from zope.component import adapter
 from zope.interface import implementer
@@ -140,7 +140,7 @@ class PollStateSerializer:
             "legend": poll.legend or None,
             "shuffle_options": bool(poll.shuffle_options),
             "close_date": (
-                closes_at.astimezone(timezone.utc).isoformat() if closes_at else None
+                closes_at.astimezone(UTC).isoformat() if closes_at else None
             ),
             "expired": poll.expired,
             "can_vote": bool(api.user.has_permission(PERMISSION_VOTE, obj=poll)),
