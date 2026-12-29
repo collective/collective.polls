@@ -22,7 +22,7 @@ A site also needs one frontend add-on: {doc}`frontend`.
 |---|---|
 | Plone | 6.2 |
 | Python | {SUPPORTED_PYTHON_VERSIONS} |
-| Frontend | Volto 19, or Plone Aurora 1.0.0-alpha.39 or later. Polls have no Classic UI. |
+| Frontend | Volto 19, or Plone Aurora 1.0.0-alpha.40 or later. Polls have no Classic UI. |
 
 ## Install the backend
 

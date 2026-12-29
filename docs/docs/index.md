@@ -83,7 +83,7 @@ Why the add-on works the way it does.
 |---|---|
 | Plone | 6.2 |
 | Python | {SUPPORTED_PYTHON_VERSIONS} |
-| Frontend | Volto 19, or Plone Aurora 1.0.0-alpha.39 or later |
+| Frontend | Volto 19, or Plone Aurora 1.0.0-alpha.40 or later |
 
 ```{toctree}
 :maxdepth: 2

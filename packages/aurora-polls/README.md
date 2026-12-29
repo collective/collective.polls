@@ -18,7 +18,7 @@ Both build on the framework-independent [`@plone-collective/polls`](https://gith
 
 ## Requirements
 
-- Plone Aurora 1.0.0-alpha.39 or later.
+- Plone Aurora 1.0.0-alpha.40 or later.
 - The backend add-on `collective.polls` on a Plone 6.2 site.
 
 ## Install
