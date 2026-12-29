@@ -7,20 +7,22 @@ name: Release
 #
 # The packages come from repository.toml, through `repoplone packages` at the
 # release tag: a new trusted package needs no change here.
-# The Python package is built by release-build-python.yml and published to PyPI
-# by the publish-pypi job below. A Node package is packed and published by
-# release-npm.yml, one package at a time, each after the packages of this
-# release it depends on.
+# Every package is built first: a Python package by release-build-python.yml,
+# a Node package by release-build-node.yml, in parallel. Nothing is published
+# until all the builds pass, so a failed build publishes nothing.
+#
+# One job, publish, then publishes them all with one approval of the "release"
+# environment: PyPI first, then npm, one package at a time, in the order of
+# their dependencies. The first failure stops the packages after it.
 #
 # Both registries use trusted publishing (OIDC), so no token is stored here.
 # Each package needs a trusted publisher for this repository, this workflow file
-# (release.yml) and the "release" environment. npm checks the publisher against
-# this file even when the publish runs in release-npm.yml. PyPI does not
-# support trusted publishing from a reusable workflow, so its publish job stays
-# here.
+# (release.yml) and the "release" environment. Both registries check the
+# publisher against this file, so the publish job stays here.
 #
 # To retry a release whose publishing failed, run this workflow by hand, from
-# main, with the release's tag. Versions already on a registry are skipped.
+# main, with the release's tag. The builds run again from the tag, and versions
+# already on a registry are skipped.
 on:
   release:
     types:
@@ -124,23 +126,20 @@ jobs:
       path: ${{ matrix.package.path }}
       artifact: pypi-${{ matrix.package.slug }}
 
-  # One package at a time, in the order of the matrix: a package is published
-  # only after the packages it depends on. When one fails, the rest are
-  # cancelled, so no package goes out without its dependencies.
-  npm:
-    name: "npm"
+  # The Node packages are only built here, in parallel: the order in which they
+  # go to npm is set by the publish job, from the dependencies of each package.
+  build-node:
+    name: "Node"
     needs:
       - config
     if: ${{ needs.config.outputs.node != '[]' }}
     permissions:
       contents: read
-      id-token: write
     strategy:
       fail-fast: true
-      max-parallel: 1
       matrix:
         package: ${{ fromJSON(needs.config.outputs.node) }}
-    uses: ./.github/workflows/release-npm.yml
+    uses: ./.github/workflows/release-build-node.yml
     with:
       ref: ${{ needs.config.outputs.tag }}
       name: ${{ matrix.package.name }}
@@ -148,28 +147,121 @@ jobs:
       workspace-type: ${{ matrix.package.workspace.type }}
       artifact: npm-${{ matrix.package.slug }}
 
-  publish-pypi:
-    name: "Publish to PyPI"
+  # The only job that uses the "release" environment, so the release is approved
+  # once. It runs only when every build passed or was skipped for a family with
+  # no packages, and when at least one family has packages. A cancelled run or a
+  # failed build leaves it skipped, so nothing is published.
+  publish:
+    name: "Publish"
     needs:
+      - config
       - build-python
+      - build-node
+    if: >-
+      ${{
+        !cancelled()
+        && needs.config.result == 'success'
+        && (needs.build-python.result == 'success' || needs.build-python.result == 'skipped')
+        && (needs.build-node.result == 'success' || needs.build-node.result == 'skipped')
+        && (needs.build-python.result == 'success' || needs.build-node.result == 'success')
+      }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     environment: release
     permissions:
       id-token: write
+    outputs:
+      pypi: ${{ steps.results.outputs.pypi }}
+      npm: ${{ steps.results.outputs.npm }}
+    env:
+      NPM_PACKAGES: ${{ needs.config.outputs.node }}
     steps:
+      # Only the distributions and tarballs are downloaded: this job checks out
+      # no code and runs no install or build script of the repository.
       - name: Download the distributions
+        if: ${{ needs.build-python.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
           pattern: pypi-*
           merge-multiple: true
-          path: dist/
+          path: dist/pypi/
 
-      - name: Publish
+      # Lets a manual retry pass over files already on PyPI.
+      - name: Publish to PyPI
+        id: pypi
+        if: ${{ needs.build-python.result == 'success' }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          # Lets a manual retry pass over files already on PyPI.
+          packages-dir: dist/pypi/
           skip-existing: true
+
+      - name: Download the tarballs
+        if: ${{ needs.build-node.result == 'success' }}
+        uses: actions/download-artifact@v8
+        with:
+          pattern: npm-*
+          path: dist/npm/
+
+      - name: Set up Node
+        if: ${{ needs.build-node.result == 'success' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Install npm
+        if: ${{ needs.build-node.result == 'success' }}
+        run: npm install -g npm@12.2.3
+
+      # The packages go out in the order that the config job computes, each
+      # after the packages it depends on. The first failure stops the rest: the
+      # shell exits on it, and the step fails.
+      - name: Publish to npm
+        id: npm
+        if: ${{ needs.build-node.result == 'success' }}
+        run: |
+          COUNT=$(echo "$NPM_PACKAGES" | jq 'length')
+          for i in $(seq 0 $((COUNT - 1))); do
+            SLUG=$(echo "$NPM_PACKAGES" | jq -r ".[$i].slug")
+            # The leading ./ matters: npm reads a bare "dist/<file>.tgz" as the
+            # GitHub shorthand <user>/<repo> and refuses it (EALLOWGIT).
+            set -- ./dist/npm/npm-"$SLUG"/*.tgz
+            if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+              echo "Expected one tarball for $SLUG, found: $*"
+              exit 1
+            fi
+            TARBALL=$1
+            MANIFEST=$(tar -xOzf "$TARBALL" package/package.json)
+            PKG=$(echo "$MANIFEST" | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
+            VERSION=$(echo "$MANIFEST" | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
+            # Pre-releases go to the dist-tag named after the pre-release id
+            # (1.0.0-alpha.6 -> alpha); final versions go to latest.
+            case "$VERSION" in
+              *-*) DIST_TAG=${VERSION#*-}; DIST_TAG=${DIST_TAG%%.*} ;;
+              *) DIST_TAG=latest ;;
+            esac
+            # Lets a manual retry pass over a version already on npm.
+            if [ -n "$(npm view "$PKG@$VERSION" version 2>/dev/null || true)" ]; then
+              echo "$PKG@$VERSION is already on npm, skipping"
+              continue
+            fi
+            echo "Publishing $PKG@$VERSION with dist-tag $DIST_TAG"
+            npm publish "$TARBALL" --access public --tag "$DIST_TAG"
+          done
+
+      # Runs even when a step above failed, so the report knows the outcome of
+      # each registry: success, failure, or skipped when the step never ran.
+      - name: Record the outcome of each registry
+        id: results
+        if: ${{ always() }}
+        env:
+          PYPI_OUTCOME: ${{ steps.pypi.outcome }}
+          NPM_OUTCOME: ${{ steps.npm.outcome }}
+        run: |
+          {
+            echo "pypi=$PYPI_OUTCOME"
+            echo "npm=$NPM_OUTCOME"
+          } >> "$GITHUB_OUTPUT"
 
   report:
     name: "Final report"
@@ -177,8 +269,8 @@ jobs:
     needs:
       - config
       - build-python
-      - publish-pypi
-      - npm
+      - build-node
+      - publish
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -186,8 +278,10 @@ jobs:
         env:
           TAG: ${{ needs.config.outputs.tag }}
           PACKAGES: ${{ needs.config.outputs.packages }}
-          PYPI_RESULT: ${{ needs.publish-pypi.result }}
-          NPM_RESULT: ${{ needs.npm.result }}
+          # The outcome of each registry is a step outcome of the publish job:
+          # the job result stands in when the job failed before recording it.
+          PYPI_RESULT: ${{ needs.publish.outputs.pypi || needs.publish.result }}
+          NPM_RESULT: ${{ needs.publish.outputs.npm || needs.publish.result }}
         run: |
           {
             echo "# Release ${TAG:-$RELEASE_TAG}"
