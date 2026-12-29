@@ -18,7 +18,7 @@ packages:
 # Add a `catalog` here to add versions, or to change one of Plone Aurora's.
 # See https://pnpm.io/config-dependencies and https://pnpm.io/catalogs
 configDependencies:
-  '@plone/aurora': 1.0.0-alpha.39
+  '@plone/aurora': 1.0.0-alpha.40
 
 # Versions that Plone Aurora's catalog doesn't have: Storybook, for the app's
 # Storybook in `.storybook`, which also builds the stories of the core and of
