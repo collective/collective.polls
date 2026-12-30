@@ -58,7 +58,8 @@ test = [
 # environment: `make docs-install` installs these.
 docs = [
     "graphviz",
-    "linkify-it-py",
+    # linkify-it-py 3.0.0 dropped the pretest() that markdown-it-py's linkify calls
+    "linkify-it-py<3",
     "myst-parser",
     "plone-sphinx-theme",
     "sphinx-autobuild",
