@@ -1,0 +1,1 @@
+Pinned `linkify-it-py` below 3 for the documentation build: 3.0.0 dropped the `pretest()` that the linkify rule of `markdown-it-py` calls, which broke the build. @ericof
