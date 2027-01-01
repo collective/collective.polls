@@ -1,0 +1,1 @@
+The acceptance tests log in with the cookies that the installed Plone Aurora sets, whatever their names are. @sneridagh
