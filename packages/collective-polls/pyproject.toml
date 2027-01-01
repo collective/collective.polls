@@ -34,7 +34,7 @@ classifiers = [
 ]
 dependencies = [
     "BTrees",
-    "Products.CMFPlone>=6.2.0",
+    "Products.CMFPlone>=6.2.4",
     "plone.api",
     "plone.app.portlets",
     "plone.restapi",
