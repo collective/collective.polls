@@ -17,7 +17,7 @@ They live in `tests/` and are configured through
 - `tests/test.ts` — the extended `test`/`expect`. Provides an auto `resetBackend`
   fixture that tears down and sets up the backend around every test.
 - `tests/login.ts` — `login(page)`, authenticates via `@login` and sets the
-  signed `auth_seven` cookie of Plone Aurora. The cookie is signed with
+  signed cookies of Plone Aurora. The cookies are signed with
   `COOKIE_SECRET`, which must match the app's secret (`default` when unset).
 - `tests/content.ts` — `createContent(...)`, creates content through the REST
   API (equivalent to `cy.createContent`).
