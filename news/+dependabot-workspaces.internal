@@ -1,0 +1,1 @@
+Stop Dependabot from updating the npm packages under `packages/` on their own: they belong to the `volto/` and `aurora/` pnpm workspaces and have no lockfile, so those updates left the workspace lockfiles out of date. @ericof

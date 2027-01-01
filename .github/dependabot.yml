@@ -35,6 +35,9 @@ updates:
       - "dependencies"
       - "skip changelog"
 
+  # The npm packages under packages/ are members of the volto/ and aurora/
+  # pnpm workspaces and have no lockfile of their own: they are updated from
+  # those two directories, never on their own.
   - package-ecosystem: "npm"
     directory: "/volto"
     schedule:
@@ -47,36 +50,6 @@ updates:
 
   - package-ecosystem: "npm"
     directory: "/aurora"
-    schedule:
-      interval: "weekly"
-    cooldown:
-      default-days: 7
-    labels:
-      - "dependencies"
-      - "skip changelog"
-
-  - package-ecosystem: "npm"
-    directory: "/packages/polls"
-    schedule:
-      interval: "weekly"
-    cooldown:
-      default-days: 7
-    labels:
-      - "dependencies"
-      - "skip changelog"
-
-  - package-ecosystem: "npm"
-    directory: "/packages/volto-polls"
-    schedule:
-      interval: "weekly"
-    cooldown:
-      default-days: 7
-    labels:
-      - "dependencies"
-      - "skip changelog"
-
-  - package-ecosystem: "npm"
-    directory: "/packages/aurora-polls"
     schedule:
       interval: "weekly"
     cooldown:
